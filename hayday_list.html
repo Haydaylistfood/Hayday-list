@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hay Day Item List - ขนม วัตถุดิบ แร่ (Lv.1 - Lv.126)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #fbf6ec;
+            --brown-dark: #5c3a21;
+            --brown-btn: #795843;
+            --brown-btn-hover: #634634;
+            --border-gray: #dcdcdc;
+            --pink-accent: #f48fb1;
+            --green-accent: #4caf50;
+            --yellow-accent: #fbc02d;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-cream);
+            color: #222;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== TOP HEADER ===== */
+        .app-header {
+            background-color: #fff;
+            border-bottom: 2px solid var(--brown-dark);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            flex-wrap: wrap;
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--brown-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-pill {
+            border: 1.5px solid var(--brown-dark);
+            background: var(--bg-cream);
+            color: var(--brown-dark);
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.15s, transform 0.1s;
+        }
+        .btn-pill:active { transform: scale(0.97); }
+        .btn-pill.primary {
+            background: var(--brown-btn);
+            color: #fff;
+        }
+        .btn-pill.wiki {
+            background: #e3f2fd;
+            border-color: #1976d2;
+            color: #0d47a1;
+        }
+
+        /* ===== VIEW 1: PICKER / CATALOG ===== */
+        #pickerView {
+            flex: 1;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 14px 12px 95px;
+        }
+
+        .search-wrap {
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 16px;
+            font-size: 16px;
+            font-family: 'Kanit', sans-serif;
+            border: 2px solid var(--brown-dark);
+            border-radius: 25px;
+            background: #fff;
+            outline: none;
+        }
+        .search-input:focus {
+            border-color: var(--pink-accent);
+        }
+
+        .cat-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .cat-tabs::-webkit-scrollbar { height: 4px; }
+        .cat-tabs::-webkit-scrollbar-thumb { background: #cbbba0; border-radius: 4px; }
+
+        .cat-tab {
+            flex-shrink: 0;
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 2px solid var(--brown-dark);
+            background: #fff;
+            color: var(--brown-dark);
+            font-family: 'Kanit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cat-tab.active {
+            background: var(--pink-accent);
+            color: #fff;
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .catalog-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 12px;
+            }
+        }
+
+        .item-card {
+            background: #fff;
+            border: 2px solid #e2d7c7;
+            border-radius: 14px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s, border-color 0.15s, background 0.15s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        .item-card:hover { border-color: var(--brown-dark); }
+        .item-card:active { transform: scale(0.97); }
+        .item-card.in-list {
+            background: #fff8e1;
+            border-color: #f57c00;
+        }
+
+        .card-lv {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #666;
+            background: #f3eee5;
+            padding: 1px 6px;
+            border-radius: 8px;
+        }
+
+        .card-qty-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            background: var(--green-accent);
+            padding: 1px 6px;
+            border-radius: 8px;
+        }
+
+        .card-img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            margin: 16px 0 6px;
+        }
+
+        .card-th {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--brown-dark);
+            line-height: 1.25;
+            word-break: break-word;
+        }
+
+        .card-en {
+            font-size: 11px;
+            color: #777;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        /* Sticky bottom bar in Picker View */
+        .picker-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border-top: 3px solid var(--brown-dark);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 60;
+            box-shadow: 0 -3px 12px rgba(0,0,0,0.1);
+        }
+
+        .picker-summary-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+        .picker-summary-text span {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+
+        .btn-view-list {
+            background: var(--green-accent);
+            color: #fff;
+            border: 2px solid var(--brown-dark);
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--brown-dark);
+            white-space: nowrap;
+        }
+        .btn-view-list:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        /* ===== VIEW 2: LIST TABLE (MATCHING 4998.jpg) ===== */
+        #listView {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            background: #ffffff;
+            width: 100%;
+        }
+
+        .list-toolbar {
+            background: #f7f5f0;
+            border-bottom: 1px solid var(--border-gray);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .lang-toggle {
+            display: inline-flex;
+            border: 1.5px solid var(--brown-dark);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .lang-btn {
+            border: none;
+            background: #fff;
+            color: var(--brown-dark);
+            font-family: 'Kanit', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+        .lang-btn.active {
+            background: var(--brown-btn);
+            color: #fff;
+        }
+
+        .table-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            padding-bottom: 74px;
+            background: #fff;
+        }
+
+        .list-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .list-table thead th {
+            position: sticky;
+            top: 0;
+            background: #f9f9f9;
+            border-bottom: 2px solid #ccc;
+            border-right: 1px solid #e0e0e0;
+            padding: 9px 10px;
+            font-weight: 600;
+            color: #222;
+            text-align: left;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            z-index: 10;
+        }
+        .list-table thead th:first-child {
+            text-align: center;
+            width: 82px;
+        }
+        .list-table thead th:last-child {
+            text-align: right;
+            border-right: none;
+            width: 96px;
+        }
+        .list-table thead th:hover {
+            background: #efefef;
+        }
+
+        .list-table tbody tr {
+            border-bottom: 1px solid #e5e5e5;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .list-table tbody tr:hover {
+            background: #fdf9f0;
+        }
+        .list-table tbody tr.selected-row {
+            background: #ffe8c2 !important;
+        }
+
+        .list-table tbody td {
+            padding: 7px 10px;
+            border-right: 1px solid #ececec;
+            vertical-align: middle;
+        }
+        .list-table tbody td:last-child {
+            border-right: none;
+        }
+
+        .col-lv {
+            text-align: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .col-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .col-name img {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .name-main {
+            font-size: 14px;
+            color: #111;
+            font-weight: 500;
+        }
+        .name-sub {
+            font-size: 12px;
+            color: #777;
+            margin-left: 4px;
+        }
+
+        .col-total {
+            text-align: right;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111;
+            white-space: nowrap;
+        }
+
+        .empty-table-msg {
+            text-align: center;
+            padding: 48px 16px;
+            color: #888;
+            font-size: 16px;
+        }
+
+        /* Bottom Action Bar matching 4998.jpg */
+        .list-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #f4f3ef;
+            border-top: 2px solid #d5d0c5;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            z-index: 60;
+            flex-wrap: wrap;
+        }
+
+        .bottom-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-brown {
+            background-color: var(--brown-btn);
+            color: #fff;
+            border: 1px solid #533a29;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-brown:hover { background-color: var(--brown-btn-hover); }
+        .btn-brown:active { transform: translateY(1px); }
+        .btn-brown:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .grand-total-label {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111;
+            margin-left: auto;
+            white-space: nowrap;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        /* ===== MODALS & TOAST ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 16px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background: #fff;
+            border: 3px solid var(--brown-dark);
+            border-radius: 18px;
+            padding: 18px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
+        .qty-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .qty-modal-header img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+        }
+
+        .qty-input-lg {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            font-family: 'Kanit', sans-serif;
+            border: 2px solid var(--brown-dark);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .qty-input-lg:focus { border-color: var(--pink-accent); }
+
+        .quick-btns {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .btn-quick {
+            background: var(--yellow-accent);
+            border: 1.5px solid var(--brown-dark);
+            border-radius: 8px;
+            padding: 7px 4px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brown-dark);
+            cursor: pointer;
+        }
+        .btn-quick:active { transform: scale(0.96); }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .btn-modal-cancel {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #ccc;
+            background: #f1f1f1;
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-modal-confirm {
+            flex: 2;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid var(--brown-dark);
+            background: var(--green-accent);
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-modal-danger {
+            flex: 1.5;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #b71c1c;
+            background: #e53935;
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .export-textarea {
+            width: 100%;
+            height: 220px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+
+        .col-price {
+            text-align: right;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: #c62828;
+            white-space: nowrap;
+            width: 76px;
+        }
+        .list-table thead th.th-price {
+            text-align: right;
+            width: 76px;
+        }
+
+        .table-center-summary {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 28px 16px 24px;
+            text-align: center;
+            background: #fff;
+        }
+        .center-qty-line {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111;
+        }
+        .center-price-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #c62828;
+        }
+        .center-price-line .price-input-inline {
+            width: 115px;
+            font-size: 20px;
+            padding: 5px 10px;
+            text-align: center;
+            border: 2px solid #c62828;
+            border-radius: 10px;
+            color: #c62828;
+        }
+        body.screenshot-mode .center-price-line .price-input-inline {
+            border-color: transparent;
+            background: transparent;
+            width: auto;
+            max-width: 110px;
+            padding: 0 2px;
+        }
+
+        .list-summary-strip {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #dfd9ce;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .price-input-inline {
+            width: 96px;
+            padding: 4px 8px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Kanit', sans-serif;
+            text-align: right;
+            color: #c62828;
+            border: 1.5px solid var(--brown-dark);
+            border-radius: 8px;
+            background: #fff;
+            outline: none;
+        }
+        .price-input-inline:focus { border-color: var(--pink-accent); }
+        .btn-screenshot {
+            border: 1.5px solid var(--brown-dark);
+            background: #fff3e0;
+            color: var(--brown-dark);
+            font-family: 'Kanit', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        body.screenshot-mode .app-header,
+        body.screenshot-mode .list-toolbar .toolbar-hint,
+        body.screenshot-mode .list-toolbar .lang-toggle,
+        body.screenshot-mode .bottom-btns {
+            display: none !important;
+        }
+        body.screenshot-mode .list-summary-strip {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        body.screenshot-mode .price-input-inline {
+            border-color: transparent;
+            background: transparent;
+            padding-right: 0;
+        }
+        body.screenshot-mode .list-bottom-bar {
+            padding-bottom: 10px;
+        }
+        @media (max-width: 640px) {
+            .list-bottom-bar {
+                padding-bottom: 58px;
+            }
+            .table-scroll {
+                padding-bottom: 155px;
+            }
+        }
+        .btn-brown.confirming {
+            background-color: #d32f2f;
+            border-color: #9a0007;
+        }
+
+        .toast {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 300;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="app-title">🌾 Hay Day Item List</div>
+        <div class="header-actions">
+            <button id="syncWikiBtn" class="btn-pill wiki" type="button">🔄 อัปเดต Wiki</button>
+            <button id="switchToListBtn" class="btn-pill primary" type="button">📋 ดูรายการ (<span id="headerCount">0</span>)</button>
+        </div>
+    </header>
+
+    <!-- VIEW 1: PICKER / CATALOG (Landing Page) -->
+    <main id="pickerView">
+        <div class="search-wrap">
+            <input id="searchInput" class="search-input" type="text" placeholder="🔍 ค้นหาชื่อขนม วัตถุดิบ แร่ (ไทย/อังกฤษ) หรือ Lv...">
+        </div>
+
+        <div class="cat-tabs" id="catTabs">
+            <button class="cat-tab active" data-cat="all" type="button">ทั้งหมด (407)</button>
+            <button class="cat-tab" data-cat="product" type="button">ขนม / อาหาร</button>
+            <button class="cat-tab" data-cat="ingredient" type="button">วัตถุดิบ / พืชผล</button>
+            <button class="cat-tab" data-cat="ore" type="button">แร่ / แท่งแร่</button>
+        </div>
+
+        <div id="catalogGrid" class="catalog-grid"></div>
+
+        <div class="picker-footer">
+            <div class="picker-summary-text">
+                เลือกแล้ว <span id="pickerItemCount">0</span> รายการ • รวม <span id="pickerTotalQty">0</span> ชิ้น
+            </div>
+            <button id="openListViewBtn" class="btn-view-list" type="button">📋 ดูรายการที่เลือกทั้งหมด</button>
+        </div>
+    </main>
+
+    <!-- VIEW 2: LIST TABLE VIEW (Matching 4998.jpg) -->
+    <section id="listView">
+        <div class="list-toolbar">
+            <div class="toolbar-hint" style="font-size:13px; color:#555;">
+                แตะแถวเพื่อเลือก/ลบ • แตะซ้ำเพื่อแก้จำนวน
+            </div>
+            <button id="btnScreenshotMode" class="btn-screenshot" type="button">📸 โหมดแคปจอ</button>
+            <div class="lang-toggle">
+                <button class="lang-btn active" data-lang="en" type="button">EN</button>
+                <button class="lang-btn" data-lang="th" type="button">TH</button>
+                <button class="lang-btn" data-lang="both" type="button">EN+TH</button>
+            </div>
+        </div>
+
+        <div class="table-scroll">
+            <table class="list-table">
+                <thead>
+                    <tr>
+                        <th id="sortLv">Lv</th>
+                        <th id="sortName">Name</th>
+                        <th id="sortTotal">Total ↓</th>
+                    </tr>
+                </thead>
+                <tbody id="listTableBody"></tbody>
+            </table>
+            <div id="tableCenterSummary" class="table-center-summary">
+                <div class="center-qty-line">จำนวนรวม: <span id="centerTotalQty">0</span> ชิ้น</div>
+                <div class="center-price-line">
+                    <span>ราคา:</span>
+                    <input id="customTotalPriceInput" class="price-input-inline" type="number" min="0" placeholder="0">
+                    <span>บาท</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="list-bottom-bar">
+            <div class="bottom-btns">
+                <button id="btnAddList" class="btn-brown" type="button">Add List</button>
+                <button id="btnDeleteItem" class="btn-brown" type="button" disabled>Delete Item</button>
+                <button id="btnClearList" class="btn-brown" type="button">Clear List</button>
+                <button id="btnExportList" class="btn-brown" type="button">Export List</button>
+            </div>
+            <div class="grand-total-label">Total: <span id="grandTotal">0</span></div>
+        </div>
+    </section>
+
+    <!-- QUANTITY MODAL -->
+    <div id="qtyModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="qty-modal-header">
+                <img id="modalItemImg" src="" alt="" referrerpolicy="no-referrer" onerror="onImgErr(this)">
+                <div>
+                    <div id="modalItemLv" style="font-size:12px; font-weight:700; color:#666;"></div>
+                    <div id="modalItemTh" style="font-size:18px; font-weight:700; color:var(--brown-dark);"></div>
+                    <div id="modalItemEn" style="font-size:13px; color:#777;"></div>
+                </div>
+            </div>
+
+            <label for="qtyInput" style="font-size:13px; font-weight:600; color:#444; display:block; margin-bottom:4px;">
+                ใส่จำนวนที่ต้องการ:
+            </label>
+            <input id="qtyInput" class="qty-input-lg" type="number" min="1" placeholder="เช่น 300">
+
+            <div class="quick-btns">
+                <button class="btn-quick" data-add="10" type="button">+10</button>
+                <button class="btn-quick" data-add="25" type="button">+25</button>
+                <button class="btn-quick" data-add="50" type="button">+50</button>
+                <button class="btn-quick" data-add="100" type="button">+100</button>
+                <button class="btn-quick" data-add="300" type="button">+300</button>
+            </div>
+
+            <div class="modal-actions">
+                <button id="btnCancelQty" class="btn-modal-cancel" type="button">ยกเลิก</button>
+                <button id="btnConfirmQty" class="btn-modal-confirm" type="button">เพิ่ม (Add)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPORT MODAL -->
+    <div id="exportModal" class="modal-overlay">
+        <div class="modal-box" style="max-width:480px;">
+            <div style="font-size:18px; font-weight:700; color:var(--brown-dark); margin-bottom:10px;">
+                📤 Export List
+            </div>
+            <textarea id="exportTextarea" class="export-textarea" readonly></textarea>
+            <div class="modal-actions">
+                <button id="btnCloseExport" class="btn-modal-cancel" type="button">ปิด</button>
+                <button id="btnDownloadCsv" class="btn-pill" type="button" style="border-radius:10px; padding:10px 14px;">ดาวน์โหลด CSV</button>
+                <button id="btnCopyExport" class="btn-modal-confirm" type="button">คัดลอกข้อความ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const INITIAL_CATALOG = [{"id": "hd_1", "lv": 1, "en": "Wheat", "th": "ข้าวสาลี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Wheat.png"}, {"id": "hd_2", "lv": 1, "en": "Egg", "th": "ไข่", "cat": "ingredient", "img": "https://i.ibb.co/d0ZNWh1Y/Egg.webp"}, {"id": "hd_3", "lv": 2, "en": "Corn", "th": "ข้าวโพด", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Corn.png"}, {"id": "hd_4", "lv": 4, "en": "Bread", "th": "ขนมปัง", "cat": "product", "img": "https://i.ibb.co/GfGh3V40/Bread.webp"}, {"id": "hd_5", "lv": 5, "en": "Soybean", "th": "ถั่วเหลือง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Soybean.png"}, {"id": "hd_6", "lv": 6, "en": "Milk", "th": "นม", "cat": "ingredient", "img": "https://i.ibb.co/R4bR1F6T/Milk.webp"}, {"id": "hd_7", "lv": 6, "en": "Cream", "th": "ครีม", "cat": "ingredient", "img": "https://i.ibb.co/H8gzMDp/Cream.webp"}, {"id": "hd_8", "lv": 7, "en": "Sugarcane", "th": "อ้อย", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Sugarcane.png"}, {"id": "hd_9", "lv": 7, "en": "Corn Bread", "th": "ขนมปังข้าวโพด", "cat": "product", "img": "https://i.ibb.co/ycrMKZXT/Corn-Bread.webp"}, {"id": "hd_10", "lv": 7, "en": "Brown Sugar", "th": "น้ำตาลทรายแดง", "cat": "ingredient", "img": "https://i.ibb.co/0prNk4fn/Brown-Sugar.webp"}, {"id": "hd_11", "lv": 8, "en": "Popcorn", "th": "ป๊อปคอร์น", "cat": "product", "img": "https://i.ibb.co/My7p3HCF/Popcorn.webp"}, {"id": "hd_12", "lv": 9, "en": "Carrot", "th": "แครอท", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Carrot.png"}, {"id": "hd_13", "lv": 9, "en": "Butter", "th": "เนย", "cat": "ingredient", "img": "https://i.ibb.co/Y7qGmyzL/Butter.webp"}, {"id": "hd_14", "lv": 9, "en": "Pancake", "th": "แพนเค้ก", "cat": "product", "img": "https://i.ibb.co/v62nyKS7/Pancake.webp"}, {"id": "hd_15", "lv": 10, "en": "Bacon", "th": "เบคอน", "cat": "ingredient", "img": "https://i.ibb.co/YBz9bCqT/Bacon.webp"}, {"id": "hd_16", "lv": 10, "en": "Cookie", "th": "คุกกี้", "cat": "product", "img": "https://i.ibb.co/Ld4Vyt5d/Cookie.webp"}, {"id": "hd_17", "lv": 11, "en": "Bacon and Eggs", "th": "ไข่ดาวเบค่อน", "cat": "product", "img": "https://i.ibb.co/PnH707R/Bacon-and-Eggs.webp"}, {"id": "hd_18", "lv": 12, "en": "Cheese", "th": "ชีส", "cat": "ingredient", "img": "https://i.ibb.co/yFTgyJc1/Cheese.webp"}, {"id": "hd_19", "lv": 13, "en": "Indigo", "th": "คราม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Indigo.png"}, {"id": "hd_20", "lv": 13, "en": "White Sugar", "th": "น้ำตาลทรายขาว", "cat": "ingredient", "img": "https://i.ibb.co/TMbTtbWZ/White-Sugar.webp"}, {"id": "hd_21", "lv": 14, "en": "Carrot Pie", "th": "พายแครอท", "cat": "product", "img": "https://i.ibb.co/RkdYf7HD/Carrot-Pie.webp"}, {"id": "hd_22", "lv": 15, "en": "Pumpkin", "th": "ฟักทอง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Pumpkin.png"}, {"id": "hd_23", "lv": 15, "en": "Pumpkin Pie", "th": "พายฟักทอง", "cat": "product", "img": "https://i.ibb.co/LXmKJt5s/Pumpkin-Pie.webp"}, {"id": "hd_24", "lv": 15, "en": "Apple", "th": "แอปเปิ้ล", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Apple.png"}, {"id": "hd_25", "lv": 16, "en": "Wool", "th": "ขนแกะ", "cat": "ingredient", "img": "https://i.ibb.co/B2zkvsrv/Wool.webp"}, {"id": "hd_26", "lv": 16, "en": "Buttered Popcorn", "th": "ป๊อปคอร์นเนย", "cat": "product", "img": "https://i.ibb.co/Txk2R7Zv/Buttered-Popcorn.webp"}, {"id": "hd_27", "lv": 17, "en": "Sweater", "th": "สเวตเตอร์", "cat": "product", "img": "https://i.ibb.co/N6xP5YmP/Sweater.webp"}, {"id": "hd_28", "lv": 18, "en": "Cotton", "th": "ฝ้าย", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cotton.png"}, {"id": "hd_29", "lv": 18, "en": "Bacon Pie", "th": "พายเบคอน", "cat": "product", "img": "https://i.ibb.co/tMwJ4xRH/Bacon-Pie.webp"}, {"id": "hd_30", "lv": 18, "en": "Syrup", "th": "น้ำเชื่อม", "cat": "ingredient", "img": "https://i.ibb.co/PzZ9QDBC/Syrup.webp"}, {"id": "hd_31", "lv": 18, "en": "Cotton Fabric", "th": "ผ้าฝ้าย", "cat": "ingredient", "img": "https://i.ibb.co/TqmGR7k8/Cotton-Fabric.webp"}, {"id": "hd_32", "lv": 18, "en": "Hamburger", "th": "แฮมเบอร์เกอร์", "cat": "product", "img": "https://i.ibb.co/xqZjWzKb/Hamburger.webp"}, {"id": "hd_33", "lv": 19, "en": "Raspberry", "th": "ราสเบอร์รี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Raspberry.png"}, {"id": "hd_34", "lv": 19, "en": "Raspberry Muffin", "th": "มัฟฟินราสเบอร์รี", "cat": "product", "img": "https://i.ibb.co/jkSdyT2w/Raspberry-Muffin.webp"}, {"id": "hd_35", "lv": 19, "en": "Blue Woolly Hat", "th": "หมวกขนแกะสีน้ำเงิน", "cat": "product", "img": "https://i.ibb.co/fYFRt9J1/Blue-Woolly-Hat.webp"}, {"id": "hd_36", "lv": 19, "en": "Cotton Shirt", "th": "เสื้อผ้าฝ้าย", "cat": "product", "img": "https://i.ibb.co/Y4dsqYWJ/Cotton-Shirt.webp"}, {"id": "hd_37", "lv": 20, "en": "Blue Sweater", "th": "สเวตเตอร์สีน้ำเงิน", "cat": "product", "img": "https://i.ibb.co/cShc0TbS/Blue-Sweater.webp"}, {"id": "hd_38", "lv": 21, "en": "Carrot Cake", "th": "เค้กแครอท", "cat": "product", "img": "https://i.ibb.co/8RfF7h3/Carrot-Cake.webp"}, {"id": "hd_39", "lv": 21, "en": "Wooly Chaps", "th": "กางเกงขนปุย", "cat": "product", "img": "https://i.ibb.co/Q73gR0dK/Wooly-Chaps.webp"}, {"id": "hd_40", "lv": 22, "en": "Cherry", "th": "เชอร์รี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cherry.png"}, {"id": "hd_41", "lv": 23, "en": "Cream Cake", "th": "เค้กครีม", "cat": "product", "img": "https://i.ibb.co/vx3d0kx7/Cream-Cake.webp"}, {"id": "hd_42", "lv": 23, "en": "Red Berry Cake", "th": "เค้กเบอร์รีสีแดง", "cat": "product", "img": "https://i.ibb.co/NdSXxNGr/Red-Berry-Cake.webp"}, {"id": "hd_43", "lv": 24, "en": "Cheesecake", "th": "ชีสเค้ก", "cat": "product", "img": "https://i.ibb.co/chwh7hJF/Cheesecake.webp"}, {"id": "hd_44", "lv": 24, "en": "Silver Ore", "th": "แร่เงิน", "cat": "ore", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Silver_Ore.png"}, {"id": "hd_45", "lv": 24, "en": "Gold Ore", "th": "แร่ทอง", "cat": "ore", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Gold_Ore.png"}, {"id": "hd_46", "lv": 24, "en": "Platinum Ore", "th": "แร่แพลตตินัม", "cat": "ore", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Platinum_Ore.png"}, {"id": "hd_47", "lv": 24, "en": "Silver Bar", "th": "แท่งเงิน", "cat": "ore", "img": "https://i.ibb.co/S77NZSHT/Silver-Bar.webp"}, {"id": "hd_48", "lv": 25, "en": "Chili Pepper", "th": "พริก", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chili_Pepper.png"}, {"id": "hd_49", "lv": 25, "en": "Black Bean", "th": "ถั่วดำ", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Black_Bean.png"}, {"id": "hd_50", "lv": 25, "en": "Chili Popcorn", "th": "ป๊อปคอร์นพริก", "cat": "product", "img": "https://i.ibb.co/hJDLSd1N/Chili-Popcorn.webp"}, {"id": "hd_51", "lv": 25, "en": "Gold Bar", "th": "แท่งทอง", "cat": "ore", "img": "https://i.ibb.co/zhszQ5RD/Gold-Bar-1.webp"}, {"id": "hd_52", "lv": 25, "en": "Platinum Bar", "th": "แท่งแพลตตินัม", "cat": "ore", "img": "https://i.ibb.co/cXghFt03/Platinum-Bar.webp"}, {"id": "hd_53", "lv": 25, "en": "Violet Dress", "th": "ชุดเดรสสีม่วง", "cat": "product", "img": "https://i.ibb.co/chgRnRR8/Violet-Dress.webp"}, {"id": "hd_54", "lv": 25, "en": "Lamb Chop", "th": "เนื้อลูกแกะ", "cat": "ingredient", "img": "https://i.ibb.co/chh2V1pk/Lamb-Chop.webp"}, {"id": "hd_55", "lv": 25, "en": "Grilled Lamb Skewer", "th": "บาร์บีคิวเนื้อลูกแกะย่าง", "cat": "product", "img": "https://i.ibb.co/9HWbP8BH/Grilled-Lamb-Skewer.webp"}, {"id": "hd_56", "lv": 26, "en": "Blackberry", "th": "แบล็กเบอร์รี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Blackberry.png"}, {"id": "hd_57", "lv": 26, "en": "Blackberry Muffin", "th": "มัฟฟินแบล็กเบอร์รี", "cat": "product", "img": "https://i.ibb.co/v9wJJTL/Blackberry-Muffin.webp"}, {"id": "hd_58", "lv": 26, "en": "Carrot Juice", "th": "น้ำแครอท", "cat": "product", "img": "https://i.ibb.co/DPMy4YhV/Carrot-Juice.webp"}, {"id": "hd_59", "lv": 27, "en": "Fish Fillet", "th": "ปลา", "cat": "ingredient", "img": "https://i.ibb.co/QLTvhW8/Fish-Fillet.webp"}, {"id": "hd_60", "lv": 27, "en": "Fish Burger", "th": "เบอร์เกอร์ปลา", "cat": "product", "img": "https://i.ibb.co/wr2X0YTv/Fish-Burger.webp"}, {"id": "hd_61", "lv": 28, "en": "Apple Pie", "th": "พายแอปเปิ้ล", "cat": "product", "img": "https://i.ibb.co/0VJKwB6T/Apple-Pie.webp"}, {"id": "hd_62", "lv": 28, "en": "Fish Pie", "th": "พายปลา", "cat": "product", "img": "https://i.ibb.co/xq3N4vFG/Fish-Pie.webp"}, {"id": "hd_63", "lv": 28, "en": "Apple Juice", "th": "น้ำแอปเปิ้ล", "cat": "product", "img": "https://i.ibb.co/FkBt9rzh/Apple-Juice.webp"}, {"id": "hd_64", "lv": 29, "en": "Vanilla Ice Cream", "th": "ไอศกรีมวานิลลา", "cat": "product", "img": "https://i.ibb.co/hRc32sKW/Vanilla-Ice-Cream.webp"}, {"id": "hd_65", "lv": 30, "en": "Tomato", "th": "มะเขือเทศ", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tomato.png"}, {"id": "hd_66", "lv": 30, "en": "Roasted Tomatoes", "th": "มะเขือเทศเผา", "cat": "product", "img": "https://i.ibb.co/ynz7DK9M/Roasted-Tomatoes.webp"}, {"id": "hd_67", "lv": 30, "en": "Cherry Juice", "th": "น้ำเชอร์รี", "cat": "product", "img": "https://i.ibb.co/PzJCkCLq/Cherry-Juice.webp"}, {"id": "hd_68", "lv": 30, "en": "Blueberries", "th": "บลูเบอร์รี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Blueberries.png"}, {"id": "hd_69", "lv": 31, "en": "Tomato Juice", "th": "น้ำมะเขือเทศ", "cat": "product", "img": "https://i.ibb.co/hJHgKxwh/Tomato-Juice.webp"}, {"id": "hd_70", "lv": 31, "en": "Berry Juice", "th": "น้ำเบอร์รี", "cat": "product", "img": "https://i.ibb.co/20ZsGjwQ/Berry-Juice.webp"}, {"id": "hd_71", "lv": 31, "en": "Blueberry Cheesecake", "th": "ชีสเค้กบลูเบอร์รี", "cat": "product", "img": "https://i.ibb.co/4Z0HsYyt/Blueberry-Cheesecake.webp"}, {"id": "hd_72", "lv": 32, "en": "Goat Milk", "th": "นมแพะ", "cat": "ingredient", "img": "https://i.ibb.co/PzxcSVgY/Goat-Milk.webp"}, {"id": "hd_73", "lv": 32, "en": "Lamb Döner Wrap", "th": "แร็ปเดอแนร์ลูกแกะ", "cat": "product", "img": "https://i.ibb.co/sZPbfYV/Lamb-D-ner-Wrap.webp"}, {"id": "hd_74", "lv": 32, "en": "Spicy Bean Döner", "th": "เดอแนร์ถั่วแซ่บ", "cat": "product", "img": "https://i.ibb.co/bjzTMSk7/Spicy-Bean-D-ner.webp"}, {"id": "hd_75", "lv": 33, "en": "Goat Cheese", "th": "ชีสนมแพะ", "cat": "ingredient", "img": "https://i.ibb.co/S4vBH36d/Goat-Cheese.webp"}, {"id": "hd_76", "lv": 33, "en": "Pizza", "th": "พิซซ่า", "cat": "product", "img": "https://i.ibb.co/v65KZp8B/Pizza.webp"}, {"id": "hd_77", "lv": 33, "en": "Coal", "th": "ถ่านหิน", "cat": "ore", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Coal.png"}, {"id": "hd_78", "lv": 33, "en": "Refined Coal", "th": "ถ่านหินบริสุทธิ์", "cat": "ore", "img": "https://i.ibb.co/9HPqB8TJ/Refined-Coal.webp"}, {"id": "hd_79", "lv": 33, "en": "Cherry Popsicle", "th": "ไอศกรีมรสเชอร์รี", "cat": "product", "img": "https://i.ibb.co/k2Qr4MBf/Cherry-Popsicle.webp"}, {"id": "hd_80", "lv": 33, "en": "Blueberry Muffin", "th": "มัฟฟินบลูเบอร์รี", "cat": "product", "img": "https://i.ibb.co/PsJj6fFT/Blueberry-Muffin.webp"}, {"id": "hd_81", "lv": 34, "en": "Strawberry", "th": "สตรอว์เบอร์รี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Strawberry.png"}, {"id": "hd_82", "lv": 34, "en": "Feta Pie", "th": "พายชีสเฟตา", "cat": "product", "img": "https://i.ibb.co/1gPk7LJ/Feta-Pie.webp"}, {"id": "hd_83", "lv": 34, "en": "Iron Ore", "th": "แร่เหล็ก", "cat": "ore", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Iron_Ore.png"}, {"id": "hd_84", "lv": 34, "en": "Iron Bar", "th": "แท่งเหล็ก", "cat": "ore", "img": "https://i.ibb.co/Vfyqrr2/Iron-Bar.webp"}, {"id": "hd_85", "lv": 34, "en": "Strawberry Ice Cream", "th": "ไอศกรีมสตอเบอร์รี", "cat": "product", "img": "https://i.ibb.co/SwwqzyxC/Strawberry-Ice-Cream.webp"}, {"id": "hd_86", "lv": 35, "en": "Potato", "th": "มันฝรั่ง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Potato.png"}, {"id": "hd_87", "lv": 35, "en": "Strawberry Cake", "th": "เค้กสตอเบอร์รี", "cat": "product", "img": "https://i.ibb.co/PvXSFkQY/Strawberry-Cake.webp"}, {"id": "hd_88", "lv": 35, "en": "Baked Potato", "th": "มันฝรั่งอบ", "cat": "product", "img": "https://i.ibb.co/39VH3hVj/Baked-Potato.webp"}, {"id": "hd_89", "lv": 35, "en": "Apple Jam", "th": "แยมแอปเปิ้ล", "cat": "product", "img": "https://i.ibb.co/1yNLV9Y/Apple-Jam.webp"}, {"id": "hd_90", "lv": 36, "en": "Chocolate Cake", "th": "เค้กช็อกโกแลต", "cat": "product", "img": "https://i.ibb.co/SXTPBRPw/Chocolate-Cake.webp"}, {"id": "hd_91", "lv": 36, "en": "Casserole", "th": "แคสเซอโรล", "cat": "product", "img": "https://i.ibb.co/Y4X73TJg/Casserole.webp"}, {"id": "hd_92", "lv": 36, "en": "Cacao", "th": "โกโก้", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cacao.png"}, {"id": "hd_93", "lv": 36, "en": "Raspberry Jam", "th": "แยมราสเบอร์รี", "cat": "product", "img": "https://i.ibb.co/wxBm8nc/Raspberry-Jam.webp"}, {"id": "hd_94", "lv": 37, "en": "Spicy Pizza", "th": "พิซซ่ารสเผ็ด", "cat": "product", "img": "https://i.ibb.co/Mm62r28/Spicy-Pizza.webp"}, {"id": "hd_95", "lv": 37, "en": "Blackberry Jam", "th": "แยมแบล็กเบอร์รี", "cat": "product", "img": "https://i.ibb.co/LzfrtGSN/Blackberry-Jam.webp"}, {"id": "hd_96", "lv": 38, "en": "Potato Feta Cake", "th": "เค้กมันฝรั่งชีสเฟตา", "cat": "product", "img": "https://i.ibb.co/Y4wpMcWW/Potato-Feta-Cake.webp"}, {"id": "hd_97", "lv": 38, "en": "Cherry Jam", "th": "แยมเชอร์รี", "cat": "product", "img": "https://i.ibb.co/8gCpBLNn/Cherry-Jam.webp"}, {"id": "hd_98", "lv": 38, "en": "Bracelet", "th": "สร้อยข้อมือ", "cat": "product", "img": "https://i.ibb.co/Spcx29F/Bracelet.webp"}, {"id": "hd_99", "lv": 39, "en": "Potato Bread", "th": "ขนมปังมันฝรั่ง", "cat": "product", "img": "https://i.ibb.co/v6BV8xrH/Potato-Bread.webp"}, {"id": "hd_100", "lv": 39, "en": "Shepherd's Pie", "th": "พายเชพเพิร์ด", "cat": "product", "img": "https://i.ibb.co/DPhCCmL9/Shepherd-s-Pie.webp"}, {"id": "hd_101", "lv": 39, "en": "Chocolate Ice Cream", "th": "ไอศกรีมช็อกโกแลต", "cat": "product", "img": "https://i.ibb.co/4R8R5jN0/Chocolate-Ice-Cream.webp"}, {"id": "hd_102", "lv": 39, "en": "Honeycomb", "th": "รวงผึ้ง", "cat": "ingredient", "img": "https://i.ibb.co/W4d9DN2t/Honeycomb.webp"}, {"id": "hd_103", "lv": 39, "en": "Necklace", "th": "สร้อยคอ", "cat": "product", "img": "https://i.ibb.co/fzhF2h9j/Necklace.webp"}, {"id": "hd_104", "lv": 39, "en": "Honey", "th": "น้ำผึ้ง", "cat": "ingredient", "img": "https://i.ibb.co/nMYnKbMJ/Honey.webp"}, {"id": "hd_105", "lv": 40, "en": "Honey Popcorn", "th": "ป๊อปคอร์นน้ำผึ้ง", "cat": "product", "img": "https://i.ibb.co/N2bDbxRb/Honey-Popcorn.webp"}, {"id": "hd_106", "lv": 40, "en": "Diamond Ring", "th": "แหวน", "cat": "product", "img": "https://i.ibb.co/Z6hTtgwr/Diamond-Ring.webp"}, {"id": "hd_107", "lv": 41, "en": "Fish and Chips", "th": "ฟิชแอนด์ชิปส์", "cat": "product", "img": "https://i.ibb.co/Q78FfRQd/Fish-and-Chips.webp"}, {"id": "hd_108", "lv": 41, "en": "Iron Bracelet", "th": "กำไลเหล็ก", "cat": "product", "img": "https://i.ibb.co/xKqQYsk3/Iron-Bracelet.webp"}, {"id": "hd_109", "lv": 42, "en": "Coffee Bean", "th": "เมล็ดกาแฟ", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Coffee_Bean.png"}, {"id": "hd_110", "lv": 42, "en": "Espresso", "th": "เอสเปรสโซ", "cat": "product", "img": "https://i.ibb.co/0jzPhsrX/Espresso.webp"}, {"id": "hd_111", "lv": 42, "en": "Honey Apple Cake", "th": "เค้กแอปเปิ้ลน้ำผึ้ง", "cat": "product", "img": "https://i.ibb.co/gZMRDMXL/Honey-Apple-Cake.webp"}, {"id": "hd_112", "lv": 43, "en": "Caffè Latte", "th": "กาแฟลาเต้", "cat": "product", "img": "https://i.ibb.co/xK2spZ9z/Caff-Latte.webp"}, {"id": "hd_113", "lv": 44, "en": "Chocolate Popcorn", "th": "ป๊อบคอร์นช็อกโกแลต", "cat": "product", "img": "https://i.ibb.co/j9yBvJ1n/Chocolate-Popcorn.webp"}, {"id": "hd_114", "lv": 44, "en": "Lobster Tail", "th": "หางลอบสเตอร์", "cat": "ingredient", "img": "https://i.ibb.co/pjFNBVqQ/Lobster-Tail.webp"}, {"id": "hd_115", "lv": 45, "en": "Frutti di Mare Pizza", "th": "พิซซ่าทะเล", "cat": "product", "img": "https://i.ibb.co/GvpVZ5hC/Frutti-di-Mare-Pizza.webp"}, {"id": "hd_116", "lv": 45, "en": "Caffè Mocha", "th": "กาแฟมอคคา", "cat": "product", "img": "https://i.ibb.co/Zz0rwmLX/Caff-Mocha.webp"}, {"id": "hd_117", "lv": 45, "en": "Chamomile", "th": "คาโมมายล์", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chamomile.png"}, {"id": "hd_118", "lv": 45, "en": "Soothing Pad", "th": "หมอนประคบ", "cat": "product", "img": "https://i.ibb.co/wN9DDnMP/Soothing-Pad.webp"}, {"id": "hd_119", "lv": 46, "en": "Raspberry Mocha", "th": "ราสเบอร์รีมอคคา", "cat": "product", "img": "https://i.ibb.co/2YZ09Pjk/Raspberry-Mocha.webp"}, {"id": "hd_120", "lv": 46, "en": "Lobster Soup", "th": "ซุปลอบสเตอร์", "cat": "product", "img": "https://i.ibb.co/1G8V6s0R/Lobster-Soup.webp"}, {"id": "hd_121", "lv": 46, "en": "Lamb Soup", "th": "ซุปเนื้อลูกแกะ", "cat": "product", "img": "https://i.ibb.co/rf64wW6s/Lamb-Soup.webp"}, {"id": "hd_122", "lv": 47, "en": "Hot Chocolate", "th": "ช็อกโกแลตร้อน", "cat": "product", "img": "https://i.ibb.co/5XRXNqr8/Hot-Chocolate.webp"}, {"id": "hd_123", "lv": 47, "en": "Tomato Soup", "th": "ซุปมะเขือเทศ", "cat": "product", "img": "https://i.ibb.co/KjRTqr5c/Tomato-Soup.webp"}, {"id": "hd_124", "lv": 48, "en": "Red Scarf", "th": "ผ้าพันคอแดง", "cat": "product", "img": "https://i.ibb.co/RGpZTxN1/Red-Scarf.webp"}, {"id": "hd_125", "lv": 48, "en": "Lobster Skewer", "th": "ลอบสเตอร์ย่าง", "cat": "product", "img": "https://i.ibb.co/LsY70RK/Lobster-Skewer.webp"}, {"id": "hd_126", "lv": 48, "en": "Beeswax", "th": "ขี้ผึ้ง", "cat": "ingredient", "img": "https://i.ibb.co/Xx0n0QCP/Beeswax.webp"}, {"id": "hd_127", "lv": 48, "en": "Strawberry Candle", "th": "เทียนสตอเบอร์รี", "cat": "product", "img": "https://i.ibb.co/JRzZD5Pd/Strawberry-Candle.webp"}, {"id": "hd_128", "lv": 49, "en": "Rustic Bouquet", "th": "ช่อดอกไม้ธรรมดา", "cat": "product", "img": "https://i.ibb.co/Y7zPNcVW/Rustic-Bouquet.webp"}, {"id": "hd_129", "lv": 49, "en": "Pumpkin Soup", "th": "ซุปฟักทอง", "cat": "product", "img": "https://i.ibb.co/23YVmVJt/Pumpkin-Soup.webp"}, {"id": "hd_130", "lv": 49, "en": "Asparagus", "th": "หน่อไม้ฝรั่ง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Asparagus.png"}, {"id": "hd_131", "lv": 49, "en": "Asparagus Quiche", "th": "คีชหน่อไม้ฝรั่ง", "cat": "product", "img": "https://i.ibb.co/G4KMm9tz/Asparagus-Quiche.webp"}, {"id": "hd_132", "lv": 50, "en": "Strawberry Jam", "th": "แยมสตอเบอร์รี", "cat": "product", "img": "https://i.ibb.co/2rPgYVZ/Strawberry-Jam.webp"}, {"id": "hd_133", "lv": 50, "en": "Duck Feather", "th": "ขนเป็ด", "cat": "ingredient", "img": "https://i.ibb.co/LXSmxsqY/Duck-Feather.webp"}, {"id": "hd_134", "lv": 50, "en": "Sesame", "th": "งา", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Sesame.png"}, {"id": "hd_135", "lv": 50, "en": "Sesame Ice Cream", "th": "ไอศกรีมรสงา", "cat": "product", "img": "https://i.ibb.co/VWsv4r4f/Sesame-Ice-Cream.webp"}, {"id": "hd_136", "lv": 51, "en": "Caramel Apple", "th": "แอปเปิ้ลเคลือบคาราเมล", "cat": "product", "img": "https://i.ibb.co/d0JWTT3F/Caramel-Apple.webp"}, {"id": "hd_137", "lv": 51, "en": "Pillow", "th": "หมอน", "cat": "product", "img": "https://i.ibb.co/MDHXjMLg/Pillow.webp"}, {"id": "hd_138", "lv": 51, "en": "Asparagus Soup", "th": "ซุปหน่อไม้ฝรั่ง", "cat": "product", "img": "https://i.ibb.co/FL5mdkPj/Asparagus-Soup.webp"}, {"id": "hd_139", "lv": 52, "en": "Toffee", "th": "ทอฟฟี่", "cat": "product", "img": "https://i.ibb.co/ZRB0hd9s/Toffee.webp"}, {"id": "hd_140", "lv": 52, "en": "Raspberry Candle", "th": "เทียนราสเบอร์รี", "cat": "product", "img": "https://i.ibb.co/XZcYMws1/Raspberry-Candle.webp"}, {"id": "hd_141", "lv": 52, "en": "Pineapple", "th": "สับปะรด", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Pineapple.png"}, {"id": "hd_142", "lv": 52, "en": "Pineapple Juice", "th": "น้ำสับปะรด", "cat": "product", "img": "https://i.ibb.co/xtk96JCC/Pineapple-Juice.webp"}, {"id": "hd_143", "lv": 53, "en": "Fish Soup", "th": "ซุปปลา", "cat": "product", "img": "https://i.ibb.co/zWmJ9wWZ/Fish-Soup.webp"}, {"id": "hd_144", "lv": 53, "en": "Lily", "th": "ดอกลิลลี่", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Lily.png"}, {"id": "hd_145", "lv": 54, "en": "Soy Sauce", "th": "ซีอิ้ว", "cat": "ingredient", "img": "https://i.ibb.co/HDt04W40/Soy-Sauce.webp"}, {"id": "hd_146", "lv": 54, "en": "Chocolate", "th": "ช็อกโกแลต", "cat": "product", "img": "https://i.ibb.co/Q3zc9n2r/Chocolate.webp"}, {"id": "hd_147", "lv": 54, "en": "Bean Dip", "th": "ซอสถั่วดำ", "cat": "ingredient", "img": "https://i.ibb.co/dwHGYhvb/Bean-Dip.webp"}, {"id": "hd_148", "lv": 54, "en": "Fancy Cake", "th": "เค้กแฟนซี", "cat": "product", "img": "https://i.ibb.co/XZ1rhGvc/Fancy-Cake.webp"}, {"id": "hd_149", "lv": 56, "en": "Rice", "th": "ข้าว", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Rice.png"}, {"id": "hd_150", "lv": 56, "en": "Sushi Roll", "th": "ซูชิโรล", "cat": "product", "img": "https://i.ibb.co/qM26LwLF/Sushi-Roll.webp"}, {"id": "hd_151", "lv": 57, "en": "Olive", "th": "มะกอก", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Olive.png"}, {"id": "hd_152", "lv": 57, "en": "Lollipop", "th": "อมยิ้ม", "cat": "product", "img": "https://i.ibb.co/8gcPsDpX/Lollipop.webp"}, {"id": "hd_153", "lv": 58, "en": "Lettuce", "th": "ผักกาดหอม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Lettuce.png"}, {"id": "hd_154", "lv": 58, "en": "Feta Salad", "th": "สลัดชีสเฟตา", "cat": "product", "img": "https://i.ibb.co/QFmxFG52/Feta-Salad.webp"}, {"id": "hd_155", "lv": 58, "en": "Bean Salad", "th": "สลัดถั่วดำ", "cat": "product", "img": "https://i.ibb.co/S7tDDNkR/Bean-Salad.webp"}, {"id": "hd_156", "lv": 58, "en": "Tower Döner Supreme", "th": "เดอแนร์ทาวเวอร์ซูพรีม", "cat": "product", "img": "https://i.ibb.co/5XTw9p5L/Tower-D-ner-Supreme.webp"}, {"id": "hd_157", "lv": 59, "en": "Lobster Sushi", "th": "ซูชิลอบสเตอร์", "cat": "product", "img": "https://i.ibb.co/2X4gLHh/Lobster-Sushi.webp"}, {"id": "hd_158", "lv": 59, "en": "Blanket", "th": "ผ้าห่ม", "cat": "product", "img": "https://i.ibb.co/CK0RrywB/Blanket.webp"}, {"id": "hd_159", "lv": 60, "en": "Jelly Beans", "th": "เยลลี่รูปถั่ว", "cat": "product", "img": "https://i.ibb.co/7JjTzyMx/Jelly-Beans.webp"}, {"id": "hd_160", "lv": 60, "en": "Olive Oil", "th": "น้ำมันมะกอก", "cat": "ingredient", "img": "https://i.ibb.co/JRNXX2VN/Olive-Oil.webp"}, {"id": "hd_161", "lv": 60, "en": "Garlic", "th": "กระเทียม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Garlic.png"}, {"id": "hd_162", "lv": 60, "en": "Garlic Bread", "th": "ขนมปังกระเทียม", "cat": "product", "img": "https://i.ibb.co/LXgZK11r/Garlic-Bread.webp"}, {"id": "hd_163", "lv": 61, "en": "Veggie Bagel", "th": "เบเกิลผัก", "cat": "product", "img": "https://i.ibb.co/VcJbR7xG/Veggie-Bagel.webp"}, {"id": "hd_164", "lv": 62, "en": "Mayonnaise", "th": "มายองเนส", "cat": "ingredient", "img": "https://i.ibb.co/zVX8TLbM/Mayonnaise.webp"}, {"id": "hd_165", "lv": 62, "en": "BLT Salad", "th": "สลัด BLT", "cat": "product", "img": "https://i.ibb.co/xVzM1hz/BLT-Salad.webp"}, {"id": "hd_166", "lv": 62, "en": "Caramel Latte", "th": "คาราเมลลาเต้", "cat": "product", "img": "https://i.ibb.co/Dfd23HKV/Caramel-Latte.webp"}, {"id": "hd_167", "lv": 62, "en": "Peanuts", "th": "ถั่วลิสง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Peanuts.png"}, {"id": "hd_168", "lv": 63, "en": "Sunflower", "th": "ดอกทานตะวัน", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Sunflower.png"}, {"id": "hd_169", "lv": 63, "en": "Egg Sushi", "th": "ซูชิหน้าไข่", "cat": "product", "img": "https://i.ibb.co/qFRD5bGR/Egg-Sushi.webp"}, {"id": "hd_170", "lv": 63, "en": "Honey Peanuts", "th": "ถั่วลิสงเคลือบน้ำผึ้ง", "cat": "product", "img": "https://i.ibb.co/zMgLn7P/Honey-Peanuts.webp"}, {"id": "hd_171", "lv": 64, "en": "Seafood Salad", "th": "สลัดซีฟู้ด", "cat": "product", "img": "https://i.ibb.co/4nQnSTkn/Seafood-Salad.webp"}, {"id": "hd_172", "lv": 64, "en": "Berry Smoothie", "th": "สมูทตี้เบอร์รี", "cat": "product", "img": "https://i.ibb.co/Css17LyZ/Berry-Smoothie.webp"}, {"id": "hd_173", "lv": 64, "en": "Snack Mix", "th": "ขนมขบเคี้ยว", "cat": "product", "img": "https://i.ibb.co/hRKdSxwm/Snack-Mix.webp"}, {"id": "hd_174", "lv": 65, "en": "Bright Bouquet", "th": "ช่อดอกไม้สีฉูดฉาด", "cat": "product", "img": "https://i.ibb.co/G3dtJ6M7/Bright-Bouquet.webp"}, {"id": "hd_175", "lv": 65, "en": "Bacon Toast", "th": "ขนมปังปิ้งเบค่อน", "cat": "product", "img": "https://i.ibb.co/hJxj0XJy/Bacon-Toast.webp"}, {"id": "hd_176", "lv": 65, "en": "Pineapple Cake", "th": "เค้กสับปะรด", "cat": "product", "img": "https://i.ibb.co/cXRMnhst/Pineapple-Cake.webp"}, {"id": "hd_177", "lv": 65, "en": "Chocolate Pie", "th": "พายช็อกโกแลต", "cat": "product", "img": "https://i.ibb.co/G3pjRX5q/Chocolate-Pie.webp"}, {"id": "hd_178", "lv": 65, "en": "Cabbage", "th": "กะหล่ำปลี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cabbage.png"}, {"id": "hd_179", "lv": 65, "en": "Cabbage Soup", "th": "ซุปกะหล่ำปลี", "cat": "product", "img": "https://i.ibb.co/7tWKvCDY/Cabbage-Soup.webp"}, {"id": "hd_180", "lv": 66, "en": "Lemon", "th": "เลมอน", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Lemon.png"}, {"id": "hd_181", "lv": 66, "en": "Lemon Curd", "th": "แยมเลมอน", "cat": "ingredient", "img": "https://i.ibb.co/TdqYS12/Lemon-Curd.webp"}, {"id": "hd_182", "lv": 66, "en": "Olive Dip", "th": "น้ำจิ้มมะกอก", "cat": "ingredient", "img": "https://i.ibb.co/q3pNvhhf/Olive-Dip.webp"}, {"id": "hd_183", "lv": 66, "en": "Egg Sandwich", "th": "แซนด์วิชไข่", "cat": "product", "img": "https://i.ibb.co/qFpdZq60/Egg-Sandwich.webp"}, {"id": "hd_184", "lv": 66, "en": "Green Smoothie", "th": "สมูทตี้สีเขียว", "cat": "product", "img": "https://i.ibb.co/Fqy2pzb0/Green-Smoothie.webp"}, {"id": "hd_185", "lv": 67, "en": "Fresh Pasta", "th": "พาสต้าสด", "cat": "ingredient", "img": "https://i.ibb.co/Fk2LsNWf/Fresh-Pasta.webp"}, {"id": "hd_186", "lv": 67, "en": "Pasta Salad", "th": "สลัดพาสต้า", "cat": "product", "img": "https://i.ibb.co/pj91s0Jk/Pasta-Salad.webp"}, {"id": "hd_187", "lv": 67, "en": "Lemon Pie", "th": "พายเลม่อน", "cat": "product", "img": "https://i.ibb.co/gZ7m8cBN/Lemon-Pie.webp"}, {"id": "hd_188", "lv": 67, "en": "Grilled Asparagus", "th": "หน่อไม้ฝรั่งย่าง", "cat": "product", "img": "https://i.ibb.co/0jRvs7S7/Grilled-Asparagus.webp"}, {"id": "hd_189", "lv": 68, "en": "Onion", "th": "หัวหอม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Onion.png"}, {"id": "hd_190", "lv": 68, "en": "Grilled Onion", "th": "หัวหอมย่าง", "cat": "product", "img": "https://i.ibb.co/4ZVZKhdD/Grilled-Onion.webp"}, {"id": "hd_191", "lv": 68, "en": "Lemon Cake", "th": "เค้กเลม่อน", "cat": "product", "img": "https://i.ibb.co/d0WVDhTP/Lemon-Cake.webp"}, {"id": "hd_192", "lv": 68, "en": "Lemon Essential Oil", "th": "น้ำมันหอมระเหยเลมอน", "cat": "product", "img": "https://i.ibb.co/LzCyWPtR/Lemon-Essential-Oil.webp"}, {"id": "hd_193", "lv": 68, "en": "Peanut Butter Milkshake", "th": "มิลค์เชคเนยถั่ว", "cat": "product", "img": "https://i.ibb.co/yB57gnL2/Peanut-Butter-Milkshake.webp"}, {"id": "hd_194", "lv": 69, "en": "Tomato Sauce", "th": "ซอสมะเขือเทศ", "cat": "ingredient", "img": "https://i.ibb.co/wFrrkwpC/Tomato-Sauce.webp"}, {"id": "hd_195", "lv": 69, "en": "Honey Toast", "th": "ฮันนีโทสต์", "cat": "product", "img": "https://i.ibb.co/Cpgp4p5p/Honey-Toast.webp"}, {"id": "hd_196", "lv": 69, "en": "Fried Rice", "th": "ข้าวผัด", "cat": "product", "img": "https://i.ibb.co/ycyG64qD/Fried-Rice.webp"}, {"id": "hd_197", "lv": 69, "en": "Lamb Stir Fry", "th": "ผัดเนื้อลูกแกะ", "cat": "product", "img": "https://i.ibb.co/5hRWb7tb/Lamb-Stir-Fry.webp"}, {"id": "hd_198", "lv": 70, "en": "Yogurt Smoothie", "th": "สมูทตี้โยเกิร์ต", "cat": "product", "img": "https://i.ibb.co/Psw7jx5f/Yogurt-Smoothie.webp"}, {"id": "hd_199", "lv": 70, "en": "Cloche Hat", "th": "หมวกทรงระฆัง", "cat": "product", "img": "https://i.ibb.co/b5jtTJPp/Cloche-Hat.webp"}, {"id": "hd_200", "lv": 70, "en": "Cucumber", "th": "แตงกวา", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cucumber.png"}, {"id": "hd_201", "lv": 70, "en": "Cucumber Smoothie", "th": "สมูทตี้แตงกวา", "cat": "product", "img": "https://i.ibb.co/G30bWR5P/Cucumber-Smoothie.webp"}, {"id": "hd_202", "lv": 70, "en": "Blueberry Chutney", "th": "ชัทนีย์บลูเบอร์รี", "cat": "product", "img": "https://i.ibb.co/zgCWj5M/Blueberry-Chutney.webp"}, {"id": "hd_203", "lv": 71, "en": "Orange", "th": "ส้ม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Orange.png"}, {"id": "hd_204", "lv": 71, "en": "Flower Shawl", "th": "ผ้าคลุมไหล่ดอกไม้", "cat": "product", "img": "https://i.ibb.co/67JLLfr4/Flower-Shawl.webp"}, {"id": "hd_205", "lv": 71, "en": "Orange Juice", "th": "น้ำส้ม", "cat": "product", "img": "https://i.ibb.co/F4t0KXs0/Orange-Juice.webp"}, {"id": "hd_206", "lv": 71, "en": "Peanut Butter and Jelly Sandwich", "th": "แซนด์วิชเนยถั่วและแยม", "cat": "product", "img": "https://i.ibb.co/Y4YGs8mg/Peanut-Butter-and-Jelly-Sandwich.webp"}, {"id": "hd_207", "lv": 72, "en": "Onion Soup", "th": "ซุปหัวหอม", "cat": "product", "img": "https://i.ibb.co/ffTKQsZ/Onion-Soup.webp"}, {"id": "hd_208", "lv": 72, "en": "Lemon Candle", "th": "เทียนเลมอน", "cat": "product", "img": "https://i.ibb.co/5W3PTdWy/Lemon-Candle.webp"}, {"id": "hd_209", "lv": 72, "en": "Top Hat", "th": "หมวกท็อปแฮท", "cat": "product", "img": "https://i.ibb.co/1JdBBMs0/Top-Hat.webp"}, {"id": "hd_210", "lv": 72, "en": "Gnocchi", "th": "ญ็อกกิ", "cat": "product", "img": "https://i.ibb.co/ynnbKzW0/Gnocchi.webp"}, {"id": "hd_211", "lv": 72, "en": "Beetroot", "th": "บีทรูท", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Beetroot.png"}, {"id": "hd_212", "lv": 72, "en": "Winter Veggies", "th": "ผักฤดูหนาว", "cat": "product", "img": "https://i.ibb.co/jcbhBBH/Winter-Veggies.webp"}, {"id": "hd_213", "lv": 73, "en": "Rice Noodles", "th": "เส้นก๋วยเตี๋ยว", "cat": "ingredient", "img": "https://i.ibb.co/4n6Nygb2/Rice-Noodles.webp"}, {"id": "hd_214", "lv": 73, "en": "Noodle Soup", "th": "ก๋วยเตี๋ยวน้ำ", "cat": "product", "img": "https://i.ibb.co/ZpyMdDf1/Noodle-Soup.webp"}, {"id": "hd_215", "lv": 73, "en": "Gracious Bouquet", "th": "ช่อดอกไม้สวยงาม", "cat": "product", "img": "https://i.ibb.co/WW9FGXmr/Gracious-Bouquet.webp"}, {"id": "hd_216", "lv": 74, "en": "Bell Pepper", "th": "พริกหยวก", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Bell_Pepper.png"}, {"id": "hd_217", "lv": 74, "en": "Marmalade", "th": "แยมส้ม", "cat": "product", "img": "https://i.ibb.co/sd8HZVpt/Marmalade.webp"}, {"id": "hd_218", "lv": 74, "en": "Sun Hat", "th": "หมวกกันแดด", "cat": "product", "img": "https://i.ibb.co/HTXL2c1q/Sun-Hat.webp"}, {"id": "hd_219", "lv": 74, "en": "Veggie Lasagna", "th": "ลาซานญาผัก", "cat": "product", "img": "https://i.ibb.co/dJ6sqBFm/Veggie-Lasagna.webp"}, {"id": "hd_220", "lv": 74, "en": "Veggie Platter", "th": "จานมังสวิรัติ", "cat": "product", "img": "https://i.ibb.co/kgrt7SsY/Veggie-Platter.webp"}, {"id": "hd_221", "lv": 74, "en": "Chamomile Essential Oil", "th": "น้ำมันหอมระเหยคาโมมายล์", "cat": "product", "img": "https://i.ibb.co/Ldf7nJwZ/Chamomile-Essential-Oil.webp"}, {"id": "hd_222", "lv": 75, "en": "Hot Dog", "th": "ฮอตดอก", "cat": "product", "img": "https://i.ibb.co/Mxq4ccng/Hot-Dog.webp"}, {"id": "hd_223", "lv": 75, "en": "Coleslaw", "th": "โคลสลอว์", "cat": "product", "img": "https://i.ibb.co/Pp5XTqQ/Coleslaw.webp"}, {"id": "hd_224", "lv": 75, "en": "Cotton Candy", "th": "ขนมสายไหม", "cat": "product", "img": "https://i.ibb.co/YTLL0sP3/Cotton-Candy.webp"}, {"id": "hd_225", "lv": 76, "en": "Peach", "th": "พีช", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Peach.png"}, {"id": "hd_226", "lv": 76, "en": "Peach Tart", "th": "ทาร์ตพีช", "cat": "product", "img": "https://i.ibb.co/JFdJwHs2/Peach-Tart.webp"}, {"id": "hd_227", "lv": 76, "en": "Tofu Dog", "th": "ฮอตดอกเต้าหู้", "cat": "product", "img": "https://i.ibb.co/PvRHKWVD/Tofu-Dog.webp"}, {"id": "hd_228", "lv": 76, "en": "Big Sushi Roll", "th": "ซูชิโรลใหญ่", "cat": "product", "img": "https://i.ibb.co/V0rGVFkJ/Big-Sushi-Roll.webp"}, {"id": "hd_229", "lv": 76, "en": "Beetroot Salad", "th": "สลัดบีทรูท", "cat": "product", "img": "https://i.ibb.co/N67DDFsT/Beetroot-Salad.webp"}, {"id": "hd_230", "lv": 76, "en": "Plain Donut", "th": "โดนัทธรรมดา", "cat": "product", "img": "https://i.ibb.co/5gtKkMCv/Plain-Donut.webp"}, {"id": "hd_231", "lv": 77, "en": "Salsa", "th": "ซัลซา", "cat": "ingredient", "img": "https://i.ibb.co/bjTRyfBV/Salsa.webp"}, {"id": "hd_232", "lv": 77, "en": "Spicy Bean Taco", "th": "ทาโก้ถั่วดำรสเผ็ด", "cat": "product", "img": "https://i.ibb.co/KxVy99JJ/Spicy-Bean-Taco.webp"}, {"id": "hd_233", "lv": 77, "en": "Taco", "th": "ทาโก้", "cat": "product", "img": "https://i.ibb.co/4nfV8jKq/Taco.webp"}, {"id": "hd_234", "lv": 77, "en": "Colourful Omelet", "th": "ออมเล็ตผักหลากสี", "cat": "product", "img": "https://i.ibb.co/vxrx9fDx/Colourful-Omelet.webp"}, {"id": "hd_235", "lv": 77, "en": "Spring Omelet", "th": "ออมเล็ตหน่อไม้ฝรั่ง", "cat": "product", "img": "https://i.ibb.co/fVtqFBMv/Spring-Omelet.webp"}, {"id": "hd_236", "lv": 78, "en": "Summer Rolls", "th": "เปาะเปี๊ยะสด", "cat": "product", "img": "https://i.ibb.co/Ngw3GGP1/Summer-Rolls.webp"}, {"id": "hd_237", "lv": 78, "en": "Orange Sorbet", "th": "เชอร์เบตส้ม", "cat": "product", "img": "https://i.ibb.co/tpGPGfgV/Orange-Sorbet.webp"}, {"id": "hd_238", "lv": 78, "en": "Corn Dog", "th": "คอร์นดอก", "cat": "product", "img": "https://i.ibb.co/T6RK7ZT/Corn-Dog.webp"}, {"id": "hd_239", "lv": 78, "en": "Potato Soup", "th": "ซุปมันฝรั่ง", "cat": "product", "img": "https://i.ibb.co/DHKXGq5F/Potato-Soup.webp"}, {"id": "hd_240", "lv": 78, "en": "Ginger", "th": "ขิง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Ginger.png"}, {"id": "hd_241", "lv": 78, "en": "Sesame Brittle", "th": "ขนมงาตัด", "cat": "product", "img": "https://i.ibb.co/1J6Q26xS/Sesame-Brittle.webp"}, {"id": "hd_242", "lv": 78, "en": "Affogato", "th": "อัฟโฟกาโต", "cat": "product", "img": "https://i.ibb.co/dsdZ0ZGX/Affogato.webp"}, {"id": "hd_243", "lv": 79, "en": "Fish Taco", "th": "ทาโก้ปลา", "cat": "product", "img": "https://i.ibb.co/0VKQyH4Y/Fish-Taco.webp"}, {"id": "hd_244", "lv": 79, "en": "Peach Jam", "th": "แยมพีช", "cat": "product", "img": "https://i.ibb.co/PsNZQqT4/Peach-Jam.webp"}, {"id": "hd_245", "lv": 79, "en": "Lobster Pasta", "th": "พาสต้าลอบสเตอร์", "cat": "product", "img": "https://i.ibb.co/gbSz2Hy3/Lobster-Pasta.webp"}, {"id": "hd_246", "lv": 79, "en": "Cucumber Sandwich", "th": "แซนด์วิชแตงกวา", "cat": "product", "img": "https://i.ibb.co/cn4bNmC/Cucumber-Sandwich.webp"}, {"id": "hd_247", "lv": 79, "en": "Spicy Fish", "th": "ปลาผัดเผ็ด", "cat": "product", "img": "https://i.ibb.co/4wrCYW12/Spicy-Fish.webp"}, {"id": "hd_248", "lv": 79, "en": "Sprinkled Donut", "th": "โดนัทโรยหน้า", "cat": "product", "img": "https://i.ibb.co/V0R66NrX/Sprinkled-Donut.webp"}, {"id": "hd_249", "lv": 79, "en": "Cheese Omelet", "th": "ออมเล็ตชีส", "cat": "product", "img": "https://i.ibb.co/LXk9PtKS/Cheese-Omelet.webp"}, {"id": "hd_250", "lv": 80, "en": "Tea Leaf", "th": "ใบชา", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tea_Leaf.png"}, {"id": "hd_251", "lv": 80, "en": "Green Tea", "th": "ชาเขียว", "cat": "product", "img": "https://i.ibb.co/dwGTf8Z2/Green-Tea.webp"}, {"id": "hd_252", "lv": 80, "en": "Onion Dog", "th": "ฮอตดอกใส่หัวหอม", "cat": "product", "img": "https://i.ibb.co/k2ZjZjqk/Onion-Dog.webp"}, {"id": "hd_253", "lv": 80, "en": "Stuffed Peppers", "th": "พริกหยวกยัดไส้", "cat": "product", "img": "https://i.ibb.co/YFBRwvcK/Stuffed-Peppers.webp"}, {"id": "hd_254", "lv": 80, "en": "Ginger Essential Oil", "th": "น้ำมันหอมระเหยขิง", "cat": "product", "img": "https://i.ibb.co/Y4pSWZQD/Ginger-Essential-Oil.webp"}, {"id": "hd_255", "lv": 81, "en": "Milk Tea", "th": "ชานม", "cat": "product", "img": "https://i.ibb.co/MyYXFQ21/Milk-Tea.webp"}, {"id": "hd_256", "lv": 81, "en": "Bell Pepper Soup", "th": "ซุปพริกหยวก", "cat": "product", "img": "https://i.ibb.co/zWjL2VYd/Bell-Pepper-Soup.webp"}, {"id": "hd_257", "lv": 81, "en": "Chocolate Fondue", "th": "ช็อกโกแลตฟองดู", "cat": "product", "img": "https://i.ibb.co/W42GMryR/Chocolate-Fondue.webp"}, {"id": "hd_258", "lv": 82, "en": "Peony", "th": "ดอกโบตั๋น", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Peony.png"}, {"id": "hd_259", "lv": 82, "en": "Quesadilla", "th": "เกซาดียา", "cat": "product", "img": "https://i.ibb.co/4RpKqnXb/Quesadilla.webp"}, {"id": "hd_260", "lv": 82, "en": "Fruit Salad", "th": "ฟรุตสลัด", "cat": "product", "img": "https://i.ibb.co/kVymYCd9/Fruit-Salad.webp"}, {"id": "hd_261", "lv": 82, "en": "Crunchy Donut", "th": "โดนัทโรยถั่ว", "cat": "product", "img": "https://i.ibb.co/mCHDwGwM/Crunchy-Donut.webp"}, {"id": "hd_262", "lv": 83, "en": "Pasta Carbonara", "th": "พาสต้าคาโบนาร่า", "cat": "product", "img": "https://i.ibb.co/vCpdFVLS/Pasta-Carbonara.webp"}, {"id": "hd_263", "lv": 83, "en": "Peach Ice Cream", "th": "ไอศกรีมพีช", "cat": "product", "img": "https://i.ibb.co/XxNY3wN9/Peach-Ice-Cream.webp"}, {"id": "hd_264", "lv": 83, "en": "Honey Tea", "th": "ชาน้ำผึ้ง", "cat": "product", "img": "https://i.ibb.co/F4YqhPrL/Honey-Tea.webp"}, {"id": "hd_265", "lv": 83, "en": "Broccoli", "th": "บรอกโคลี", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Broccoli.png"}, {"id": "hd_266", "lv": 83, "en": "Broccoli Pasta", "th": "พาสต้าบรอกโคลี", "cat": "product", "img": "https://i.ibb.co/hxQFzgkq/Broccoli-Pasta.webp"}, {"id": "hd_267", "lv": 83, "en": "Rice Omelet", "th": "ออมเล็ตข้าว", "cat": "product", "img": "https://i.ibb.co/5xkM4Dmd/Rice-Omelet.webp"}, {"id": "hd_268", "lv": 84, "en": "Summer Salad", "th": "สลัดฤดูร้อน", "cat": "product", "img": "https://i.ibb.co/36rGGsK/Summer-Salad.webp"}, {"id": "hd_269", "lv": 84, "en": "Grapes", "th": "องุ่น", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Grapes.png"}, {"id": "hd_270", "lv": 84, "en": "Grape Juice", "th": "น้ำองุ่น", "cat": "product", "img": "https://i.ibb.co/mrYsLVz1/Grape-Juice.webp"}, {"id": "hd_271", "lv": 84, "en": "Onion Melt", "th": "หอมย่างรวน", "cat": "product", "img": "https://i.ibb.co/xSHQpnjY/Onion-Melt.webp"}, {"id": "hd_272", "lv": 84, "en": "Honey Soap", "th": "สบู่น้ำผึ้ง", "cat": "product", "img": "https://i.ibb.co/QFfxvrP0/Honey-Soap.webp"}, {"id": "hd_273", "lv": 84, "en": "Lemon Lotion", "th": "โลชันกลิ่นเลมอน", "cat": "product", "img": "https://i.ibb.co/7drrKvGP/Lemon-Lotion.webp"}, {"id": "hd_274", "lv": 84, "en": "Colorful Candles", "th": "เทียนหลากสี", "cat": "product", "img": "https://i.ibb.co/HD8BCwZd/Colorful-Candles.webp"}, {"id": "hd_275", "lv": 85, "en": "Mint", "th": "มิ้นท์", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mint.png"}, {"id": "hd_276", "lv": 85, "en": "Mint Essential Oil", "th": "น้ำมันหอมระเหยมินท์", "cat": "product", "img": "https://i.ibb.co/0pxT8h3c/Mint-Essential-Oil.webp"}, {"id": "hd_277", "lv": 85, "en": "Grape Jam", "th": "แยมองุ่น", "cat": "product", "img": "https://i.ibb.co/1JvmrhJc/Grape-Jam.webp"}, {"id": "hd_278", "lv": 85, "en": "Mint Ice Cream", "th": "ไอศกรีมรสมินท์", "cat": "product", "img": "https://i.ibb.co/pBFkPp1s/Mint-Ice-Cream.webp"}, {"id": "hd_279", "lv": 86, "en": "Flower Crown", "th": "มงกุฎดอกไม้", "cat": "product", "img": "https://i.ibb.co/h6zspvx/Flower-Crown.webp"}, {"id": "hd_280", "lv": 86, "en": "Lemon Tea", "th": "ชาเลมอน", "cat": "product", "img": "https://i.ibb.co/YT1bs1Rc/Lemon-Tea.webp"}, {"id": "hd_281", "lv": 86, "en": "Bacon Fondue", "th": "เบคอนฟองดู", "cat": "product", "img": "https://i.ibb.co/Rk4QnwqD/Bacon-Fondue.webp"}, {"id": "hd_282", "lv": 86, "en": "Peanut Noodles", "th": "บะหมี่ผัดถั่ว", "cat": "product", "img": "https://i.ibb.co/m5kqVDj9/Peanut-Noodles.webp"}, {"id": "hd_283", "lv": 86, "en": "Gingerbread Cookie", "th": "คุกกี้ขนมปังขิง", "cat": "product", "img": "https://i.ibb.co/n8V98HTf/Gingerbread-Cookie.webp"}, {"id": "hd_284", "lv": 86, "en": "Cream Donut", "th": "โดนัทครีม", "cat": "product", "img": "https://i.ibb.co/GQP4NrgS/Cream-Donut.webp"}, {"id": "hd_285", "lv": 87, "en": "Nachos", "th": "นาโซ่", "cat": "product", "img": "https://i.ibb.co/ymJyydwT/Nachos.webp"}, {"id": "hd_286", "lv": 87, "en": "Spicy Pasta", "th": "พาสต้าแซ่บจี๊ด", "cat": "product", "img": "https://i.ibb.co/7B0TVkD/Spicy-Pasta.webp"}, {"id": "hd_287", "lv": 87, "en": "Broccoli Soup", "th": "ซุปบรอกโคลี", "cat": "product", "img": "https://i.ibb.co/8nrwxGGq/Broccoli-Soup.webp"}, {"id": "hd_288", "lv": 87, "en": "Bacon Fries", "th": "เฟรนช์ฟรายส์เบค่อน", "cat": "product", "img": "https://i.ibb.co/JWyQkRs9/Bacon-Fries.webp"}, {"id": "hd_289", "lv": 87, "en": "Potato Omelet", "th": "ออมเล็ตมันฝรั่ง", "cat": "product", "img": "https://i.ibb.co/nNbM07KT/Potato-Omelet.webp"}, {"id": "hd_290", "lv": 88, "en": "Mixed Smoothie", "th": "สมูทตี้รวมมิตร", "cat": "product", "img": "https://i.ibb.co/chFxwYzM/Mixed-Smoothie.webp"}, {"id": "hd_291", "lv": 88, "en": "Banana", "th": "กล้วย", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Banana.png"}, {"id": "hd_292", "lv": 88, "en": "Iced Banana Latte", "th": "ลาเต้กล้วยเย็น", "cat": "product", "img": "https://i.ibb.co/cSckmXWv/Iced-Banana-Latte.webp"}, {"id": "hd_293", "lv": 88, "en": "Apple Ginger Tea", "th": "ชาขิงแอปเปิ้ล", "cat": "product", "img": "https://i.ibb.co/bgvpjKkH/Apple-Ginger-Tea.webp"}, {"id": "hd_294", "lv": 88, "en": "Bacon Donut", "th": "โดนัทเบคอน", "cat": "product", "img": "https://i.ibb.co/210f8kW8/Bacon-Donut.webp"}, {"id": "hd_295", "lv": 88, "en": "Passion Fruit", "th": "เสาวรส", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Passion_Fruit.png"}, {"id": "hd_296", "lv": 88, "en": "Passion Fruit Juice", "th": "น้ำเสาวรส", "cat": "product", "img": "https://i.ibb.co/RT5MTrym/Passion-Fruit-Juice.webp"}, {"id": "hd_297", "lv": 89, "en": "Orange Tea", "th": "ชาส้ม", "cat": "product", "img": "https://i.ibb.co/XZnmxVKb/Orange-Tea.webp"}, {"id": "hd_298", "lv": 89, "en": "Fruit Cake", "th": "เค้กผลไม้", "cat": "product", "img": "https://i.ibb.co/sJDjQdCf/Fruit-Cake.webp"}, {"id": "hd_299", "lv": 89, "en": "Mushroom", "th": "เห็ด", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mushroom.png"}, {"id": "hd_300", "lv": 89, "en": "Mushroom Salad", "th": "สลัดเห็ด", "cat": "product", "img": "https://i.ibb.co/1GTKrLGF/Mushroom-Salad.webp"}, {"id": "hd_301", "lv": 89, "en": "Tofu Stir Fry", "th": "ผัดเต้าหู้", "cat": "product", "img": "https://i.ibb.co/ynGsM8sw/Tofu-Stir-Fry.webp"}, {"id": "hd_302", "lv": 90, "en": "Candy Bouquet", "th": "ช่อดอกไม้ลูกกวาด", "cat": "product", "img": "https://i.ibb.co/Cpw48R2f/Candy-Bouquet.webp"}, {"id": "hd_303", "lv": 90, "en": "Eggplant", "th": "มะเขือยาว", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Eggplant.png"}, {"id": "hd_304", "lv": 90, "en": "Grilled Eggplant", "th": "มะเขือยาวย่าง", "cat": "product", "img": "https://i.ibb.co/rRsctCy2/Grilled-Eggplant.webp"}, {"id": "hd_305", "lv": 91, "en": "Banana Bread", "th": "ขนมปังกล้วย", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Banana_Bread.png"}, {"id": "hd_306", "lv": 91, "en": "Cheese Fondue", "th": "ชีสฟองดู", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cheese_Fondue.png"}, {"id": "hd_307", "lv": 91, "en": "Hand Pies", "th": "แฮนด์พาย", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Hand_Pies.png"}, {"id": "hd_308", "lv": 91, "en": "Pickles", "th": "แตงกวาดอง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Pickles.png"}, {"id": "hd_309", "lv": 92, "en": "Watermelon", "th": "แตงโม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Watermelon.png"}, {"id": "hd_310", "lv": 92, "en": "Iced Tea", "th": "ชาเย็น", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Iced_Tea.png"}, {"id": "hd_311", "lv": 92, "en": "Goat Cheese Toast", "th": "โทสต์ชีสนมแพะ", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Goat_Cheese_Toast.png"}, {"id": "hd_312", "lv": 92, "en": "Watermelon Juice", "th": "น้ำแตงโม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Watermelon_Juice.png"}, {"id": "hd_313", "lv": 92, "en": "Birthday Bouquet", "th": "ช่อดอกไม้วันเกิด", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Birthday_Bouquet.png"}, {"id": "hd_314", "lv": 92, "en": "Passion Fruit Pie", "th": "พายเสาวรส", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Passion_Fruit_Pie.png"}, {"id": "hd_315", "lv": 93, "en": "Soft Bouquet", "th": "ช่อดอกไม้ละมุน", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Soft_Bouquet.png"}, {"id": "hd_316", "lv": 93, "en": "Black Sesame Smoothie", "th": "สมูทตี้งาดำ", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Black_Sesame_Smoothie.png"}, {"id": "hd_317", "lv": 93, "en": "Exfoliating Soap", "th": "สบู่สครับ", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Exfoliating_Soap.png"}, {"id": "hd_318", "lv": 93, "en": "Filled Donut", "th": "โดนัทสอดไส้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Filled_Donut.png"}, {"id": "hd_319", "lv": 94, "en": "Plum", "th": "พลัม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Plum.png"}, {"id": "hd_320", "lv": 94, "en": "Banana Pancakes", "th": "แพนเค้กกล้วย", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Banana_Pancakes.png"}, {"id": "hd_321", "lv": 94, "en": "Plum Jam", "th": "แยมพลัม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Plum_Jam.png"}, {"id": "hd_322", "lv": 94, "en": "Clay", "th": "ดินเหนียว", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Clay.png"}, {"id": "hd_323", "lv": 94, "en": "Tea Pot", "th": "กาน้ำชา", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tea_Pot.png"}, {"id": "hd_324", "lv": 95, "en": "Floral Candle", "th": "เทียนดอกไม้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Floral_Candle.png"}, {"id": "hd_325", "lv": 95, "en": "Chocolate Roll", "th": "ช็อกโกแลตโรล", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chocolate_Roll.png"}, {"id": "hd_326", "lv": 95, "en": "Canned Fish", "th": "ปลากระป๋อง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Canned_Fish.png"}, {"id": "hd_327", "lv": 95, "en": "Chickpea", "th": "ถั่วลูกไก่", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chickpea.png"}, {"id": "hd_328", "lv": 95, "en": "Hummus", "th": "ฮัมมุส", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Hummus.png"}, {"id": "hd_329", "lv": 96, "en": "Banana Split", "th": "บานาน่าสปลิต", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Banana_Split.png"}, {"id": "hd_330", "lv": 96, "en": "Fish Skewer", "th": "ปลาย่างเสียบไม้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Fish_Skewer.png"}, {"id": "hd_331", "lv": 96, "en": "Passion Fruit Jam", "th": "แยมเสาวรส", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Passion_Fruit_Jam.png"}, {"id": "hd_332", "lv": 96, "en": "Potted Plant", "th": "กระถางต้นไม้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Potted_Plant.png"}, {"id": "hd_333", "lv": 97, "en": "Mint Tea", "th": "ชามิ้นท์", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mint_Tea.png"}, {"id": "hd_334", "lv": 97, "en": "Mushroom Pot Pie", "th": "พายหม้อเห็ด", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mushroom_Pot_Pie.png"}, {"id": "hd_335", "lv": 97, "en": "Mango", "th": "มะม่วง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mango.png"}, {"id": "hd_336", "lv": 97, "en": "Mango Juice", "th": "น้ำมะม่วง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mango_Juice.png"}, {"id": "hd_337", "lv": 98, "en": "Flower Pendant", "th": "จี้ดอกไม้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Flower_Pendant.png"}, {"id": "hd_338", "lv": 98, "en": "Chili Poppers", "th": "พริกชุบแป้งทอด", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chili_Poppers.png"}, {"id": "hd_339", "lv": 98, "en": "Falafel", "th": "ฟาลาเฟล", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Falafel.png"}, {"id": "hd_340", "lv": 98, "en": "Kimchi", "th": "กิมจิ", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Kimchi.png"}, {"id": "hd_341", "lv": 99, "en": "Eggplant Parmesan", "th": "มะเขือยาวอบชีส", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Eggplant_Parmesan.png"}, {"id": "hd_342", "lv": 99, "en": "Honey Face Mask", "th": "มาสก์หน้าน้ำผึ้ง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Honey_Face_Mask.png"}, {"id": "hd_343", "lv": 99, "en": "Clay Mug", "th": "แก้วดินเผา", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Clay_Mug.png"}, {"id": "hd_344", "lv": 99, "en": "Rich Fudge", "th": "ริชฟัดจ์", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Rich_Fudge.png"}, {"id": "hd_345", "lv": 100, "en": "Cocoa Smoothie", "th": "สมูทตี้โกโก้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cocoa_Smoothie.png"}, {"id": "hd_346", "lv": 100, "en": "Fried Candy Bar", "th": "ช็อกโกแลตบาร์ทอด", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Fried_Candy_Bar.png"}, {"id": "hd_347", "lv": 100, "en": "Tart Dressing", "th": "น้ำสลัดเปรี้ยวหวาน", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tart_Dressing.png"}, {"id": "hd_348", "lv": 100, "en": "Tropical Fondue", "th": "ฟองดูผลไม้เมืองร้อน", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tropical_Fondue.png"}, {"id": "hd_349", "lv": 100, "en": "Chamomile Tea", "th": "ชาคาโมมายล์", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chamomile_Tea.png"}, {"id": "hd_350", "lv": 101, "en": "Mushroom Pasta", "th": "พาสต้าเห็ด", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mushroom_Pasta.png"}, {"id": "hd_351", "lv": 101, "en": "Coconut", "th": "มะพร้าว", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Coconut.png"}, {"id": "hd_352", "lv": 101, "en": "Macaroon", "th": "มาการูน", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Macaroon.png"}, {"id": "hd_353", "lv": 102, "en": "Mussel Meat", "th": "เนื้อหอยแมลงภู่", "cat": "ingredient", "img": "https://i.ibb.co/TxdWsmSX/Mussel-Meat.webp"}, {"id": "hd_354", "lv": 102, "en": "Steamed Mussels", "th": "หอยแมลงภู่นึ่ง", "cat": "product", "img": "https://i.ibb.co/v69XpkpM/Steamed-Mussels.webp"}, {"id": "hd_355", "lv": 102, "en": "Grilled Mussels", "th": "หอยแมลงภู่ย่าง", "cat": "product", "img": "https://i.ibb.co/XrfJR79X/Grilled-Mussels.webp"}, {"id": "hd_356", "lv": 102, "en": "Plum Smoothie", "th": "สมูทตี้พลัม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Plum_Smoothie.png"}, {"id": "hd_357", "lv": 102, "en": "Dried Fruit", "th": "ผลไม้อบแห้ง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Dried_Fruit.png"}, {"id": "hd_358", "lv": 102, "en": "Mint Fudge", "th": "ฟัดจ์มิ้นท์", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mint_Fudge.png"}, {"id": "hd_359", "lv": 102, "en": "Coconut Ice Cream", "th": "ไอศกรีมมะพร้าว", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Coconut_Ice_Cream.png"}, {"id": "hd_360", "lv": 103, "en": "Mussel Linguine", "th": "ลิงกวีนีหอยแมลงภู่", "cat": "product", "img": "https://i.ibb.co/ymgZpv75/Mussel-Linguine.webp"}, {"id": "hd_361", "lv": 103, "en": "Mussel Chowder", "th": "ซุปหอยแมลงภู่", "cat": "product", "img": "https://i.ibb.co/4ZCdbMBZ/Mussel-Chowder.webp"}, {"id": "hd_362", "lv": 103, "en": "Samosa", "th": "ซาโมซ่า", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Samosa.png"}, {"id": "hd_363", "lv": 103, "en": "Plain Yogurt", "th": "โยเกิร์ตรสธรรมชาติ", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Plain_Yogurt.png"}, {"id": "hd_364", "lv": 104, "en": "Mussel Nigiri", "th": "ซูชิหอยแมลงภู่", "cat": "product", "img": "https://i.ibb.co/0VhCvb16/Mussel-Nigiri.webp"}, {"id": "hd_365", "lv": 104, "en": "Mushroom Soup", "th": "ซุปเห็ด", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mushroom_Soup.png"}, {"id": "hd_366", "lv": 104, "en": "Chili Fudge", "th": "ฟัดจ์พริก", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chili_Fudge.png"}, {"id": "hd_367", "lv": 104, "en": "Tropical Smoothie", "th": "สมูทตี้เมืองร้อน", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tropical_Smoothie.png"}, {"id": "hd_368", "lv": 104, "en": "Guava", "th": "ฝรั่ง", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Guava.png"}, {"id": "hd_369", "lv": 104, "en": "Guava Juice", "th": "น้ำฝรั่ง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Guava_Juice.png"}, {"id": "hd_370", "lv": 104, "en": "Guava Compote", "th": "ฝรั่งเชื่อม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Guava_Compote.png"}, {"id": "hd_371", "lv": 105, "en": "Strawberry Yogurt", "th": "โยเกิร์ตสตรอว์เบอร์รี", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Strawberry_Yogurt.png"}, {"id": "hd_372", "lv": 106, "en": "Veggie Bouquet", "th": "ช่อผัก", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Veggie_Bouquet.png"}, {"id": "hd_373", "lv": 106, "en": "Chickpea Stew", "th": "สตูว์ถั่วลูกไก่", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chickpea_Stew.png"}, {"id": "hd_374", "lv": 106, "en": "Fruit Sorbet", "th": "ซอร์เบตผลไม้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Fruit_Sorbet.png"}, {"id": "hd_375", "lv": 107, "en": "Pomegranate", "th": "ทับทิม", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Pomegranate.png"}, {"id": "hd_376", "lv": 107, "en": "Pomegranate Tea", "th": "ชาทับทิม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Pomegranate_Tea.png"}, {"id": "hd_377", "lv": 108, "en": "Lemon Fudge", "th": "ฟัดจ์เลมอน", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Lemon_Fudge.png"}, {"id": "hd_378", "lv": 108, "en": "Pomegranate Cake", "th": "เค้กทับทิม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Pomegranate_Cake.png"}, {"id": "hd_379", "lv": 109, "en": "Hummus Wrap", "th": "แร็ปฮัมมุส", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Hummus_Wrap.png"}, {"id": "hd_380", "lv": 109, "en": "Tropical Yogurt", "th": "โยเกิร์ตผลไม้รวม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tropical_Yogurt.png"}, {"id": "hd_381", "lv": 109, "en": "Chili Stew", "th": "สตูว์พริก", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chili_Stew.png"}, {"id": "hd_382", "lv": 109, "en": "Plain Cupcake", "th": "คัพเค้กธรรมดา", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Plain_Cupcake.png"}, {"id": "hd_383", "lv": 109, "en": "Guava Cupcake", "th": "คัพเค้กฝรั่ง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Guava_Cupcake.png"}, {"id": "hd_384", "lv": 110, "en": "Rice Ball", "th": "ข้าวปั้น", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Rice_Ball.png"}, {"id": "hd_385", "lv": 110, "en": "Fresh Diffuser", "th": "ก้านไม้หอมสดชื่น", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Fresh_Diffuser.png"}, {"id": "hd_386", "lv": 111, "en": "Peanut Fudge", "th": "ฟัดจ์ถั่วลิสง", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Peanut_Fudge.png"}, {"id": "hd_387", "lv": 112, "en": "Tropical Cupcake", "th": "คัพเค้กเมืองร้อน", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Tropical_Cupcake.png"}, {"id": "hd_388", "lv": 112, "en": "Winter Stew", "th": "สตูว์ฤดูหนาว", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Winter_Stew.png"}, {"id": "hd_389", "lv": 113, "en": "Zesty Perfume", "th": "น้ำหอมซิตรัส", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Zesty_Perfume.png"}, {"id": "hd_390", "lv": 114, "en": "Cookie Cupcake", "th": "คัพเค้กคุกกี้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Cookie_Cupcake.png"}, {"id": "hd_391", "lv": 114, "en": "Plain Waffles", "th": "วาฟเฟิลธรรมดา", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Plain_Waffles.png"}, {"id": "hd_392", "lv": 114, "en": "Berry Waffles", "th": "วาฟเฟิลเบอร์รี", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Berry_Waffles.png"}, {"id": "hd_393", "lv": 116, "en": "Calming Diffuser", "th": "ก้านไม้หอมผ่อนคลาย", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Calming_Diffuser.png"}, {"id": "hd_394", "lv": 117, "en": "Orange Salad", "th": "สลัดส้ม", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Orange_Salad.png"}, {"id": "hd_395", "lv": 117, "en": "Chocolate Waffles", "th": "วาฟเฟิลช็อกโกแลต", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Chocolate_Waffles.png"}, {"id": "hd_396", "lv": 118, "en": "Blueberry Waffles", "th": "วาฟเฟิลบลูเบอร์รี", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Blueberry_Waffles.png"}, {"id": "hd_397", "lv": 119, "en": "Breakfast Waffles", "th": "วาฟเฟิลอาหารเช้า", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Breakfast_Waffles.png"}, {"id": "hd_398", "lv": 119, "en": "Oats", "th": "ข้าวโอ๊ต", "cat": "ingredient", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Oats.png"}, {"id": "hd_399", "lv": 119, "en": "Breakfast Bowl", "th": "โจ๊กโยเกิร์ตอาหารเช้า", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Breakfast_Bowl.png"}, {"id": "hd_400", "lv": 119, "en": "Apple Porridge", "th": "ข้าวโอ๊ตแอปเปิ้ล", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Apple_Porridge.png"}, {"id": "hd_401", "lv": 120, "en": "Pineapple Coconut Bars", "th": "บาร์สับปะรดมะพร้าว", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Pineapple_Coconut_Bars.png"}, {"id": "hd_402", "lv": 120, "en": "Sweet Porridge", "th": "ข้าวโอ๊ตหวาน", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Sweet_Porridge.png"}, {"id": "hd_403", "lv": 121, "en": "Rich Soap", "th": "สบู่บำรุงผิว", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Rich_Soap.png"}, {"id": "hd_404", "lv": 122, "en": "Fresh Porridge", "th": "ข้าวโอ๊ตสดชื่น", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Fresh_Porridge.png"}, {"id": "hd_405", "lv": 124, "en": "Vanilla Milkshake", "th": "มิลค์เชควานิลลา", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Vanilla_Milkshake.png"}, {"id": "hd_406", "lv": 125, "en": "Mocha Milkshake", "th": "มิลค์เชคมอคคา", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Mocha_Milkshake.png"}, {"id": "hd_407", "lv": 126, "en": "Fruity Milkshake", "th": "มิลค์เชคผลไม้", "cat": "product", "img": "https://hayday.fandom.com/wiki/Special:FilePath/Fruity_Milkshake.png"}];
+
+        const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f3eee5'/%3E%3Ctext x='32' y='42' font-size='32' text-anchor='middle'%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E";
+        function onImgErr(el) {
+            el.onerror = null;
+            el.src = FALLBACK_IMG;
+        }
+        window.onImgErr = onImgErr;
+
+        const STORAGE_KEY_LIST = 'hayday_item_list_v2';
+        const STORAGE_KEY_PRICES = 'hayday_item_prices_v1';
+        const STORAGE_KEY_CUSTOM_TOTAL = 'hayday_custom_total_price_v1';
+        const STORAGE_KEY_WIKI = 'hayday_wiki_extra_v2';
+
+        let catalog = [...INITIAL_CATALOG];
+        let selectedMap = {};
+        let priceMap = {}; // { id: price }
+        let customTotalPrice = ''; // user override total price
+        let activeCat = 'all';
+        let searchQuery = '';
+        let nameMode = 'en';
+        let sortKey = 'total';
+        let sortDir = 'desc';
+        let selectedRowId = null;
+        let activeModalItemId = null;
+        let lastRowTapId = null;
+        let lastRowTapTime = 0;
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+        }
+
+        function loadState() {
+            try {
+                const savedList = localStorage.getItem(STORAGE_KEY_LIST);
+                if (savedList) selectedMap = JSON.parse(savedList) || {};
+                const savedPrices = localStorage.getItem(STORAGE_KEY_PRICES);
+                if (savedPrices) priceMap = JSON.parse(savedPrices) || {};
+                const savedCustomTotal = localStorage.getItem(STORAGE_KEY_CUSTOM_TOTAL);
+                if (savedCustomTotal !== null) customTotalPrice = savedCustomTotal;
+                const savedWiki = localStorage.getItem(STORAGE_KEY_WIKI);
+                if (savedWiki) {
+                    const extras = JSON.parse(savedWiki) || [];
+                    mergeWikiExtras(extras);
+                }
+            } catch (e) {}
+        }
+
+        function saveList() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(selectedMap));
+                localStorage.setItem(STORAGE_KEY_PRICES, JSON.stringify(priceMap));
+                localStorage.setItem(STORAGE_KEY_CUSTOM_TOTAL, customTotalPrice);
+            } catch (e) {}
+        }
+
+        function cleanWikiImgUrl(url) {
+            if (!url) return '';
+            if (url.startsWith('//')) url = 'https:' + url;
+            // Remove Fandom scale-to-width-down so image loads cleanly at full/native icon size
+            return url.replace(/\/revision\/latest\/scale-to-width-down\/\d+/, '/revision/latest');
+        }
+
+        function mergeWikiExtras(extras) {
+            if (!extras || !extras.length) return 0;
+            const byEn = new Map(catalog.map(i => [i.en.toLowerCase(), i]));
+            let updatedOrAdded = 0;
+            extras.forEach(item => {
+                const lower = item.en.toLowerCase();
+                if (lower.includes('feed') || lower.includes('lure') || lower.includes('net') || lower.includes('trap') || lower.includes('bucket') || lower.includes('bundle')) {
+                    return;
+                }
+                const existing = byEn.get(lower);
+                if (existing) {
+                    if (item.img && existing.img.includes('Special:FilePath')) {
+                        existing.img = cleanWikiImgUrl(item.img);
+                        updatedOrAdded++;
+                    }
+                } else {
+                    item.img = cleanWikiImgUrl(item.img);
+                    catalog.push(item);
+                    byEn.set(lower, item);
+                    updatedOrAdded++;
+                }
+            });
+            return updatedOrAdded;
+        }
+
+        function getCatalogItem(id) {
+            return catalog.find(i => i.id === id);
+        }
+
+        function updateCounters() {
+            const entries = Object.entries(selectedMap).filter(([, qty]) => qty > 0);
+            const itemCount = entries.length;
+            const totalQty = entries.reduce((sum, [, qty]) => sum + qty, 0);
+            const hc = document.getElementById('headerCount');
+            if (hc) hc.textContent = itemCount;
+            document.getElementById('pickerItemCount').textContent = itemCount.toLocaleString();
+            document.getElementById('pickerTotalQty').textContent = totalQty.toLocaleString();
+            document.getElementById('grandTotal').textContent = totalQty.toLocaleString();
+            const centerQtyEl = document.getElementById('centerTotalQty');
+            if (centerQtyEl) centerQtyEl.textContent = totalQty.toLocaleString();
+            const centerWrap = document.getElementById('tableCenterSummary');
+            if (centerWrap) centerWrap.style.display = itemCount > 0 ? 'flex' : 'none';
+            const totalInput = document.getElementById('customTotalPriceInput');
+            if (totalInput) {
+                totalInput.value = customTotalPrice;
+            }
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalogGrid');
+            const q = searchQuery.trim().toLowerCase();
+
+            const filtered = catalog.filter(item => {
+                if (activeCat !== 'all' && item.cat !== activeCat) return false;
+                if (!q) return true;
+                return (
+                    item.th.toLowerCase().includes(q) ||
+                    item.en.toLowerCase().includes(q) ||
+                    ('lv.' + item.lv).includes(q) ||
+                    ('lv ' + item.lv).includes(q) ||
+                    String(item.lv) === q
+                );
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#888;">ไม่พบสินค้าที่ค้นหา</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const qty = selectedMap[item.id] || 0;
+                return `
+                    <div class="item-card ${qty > 0 ? 'in-list' : ''}" data-id="${item.id}">
+                        <span class="card-lv">Lv.${item.lv}</span>
+                        ${qty > 0 ? `<span class="card-qty-badge">${qty.toLocaleString()}</span>` : ''}
+                        <img class="card-img" src="${item.img}" alt="${item.en}" loading="lazy" referrerpolicy="no-referrer" onerror="onImgErr(this)">
+                        <div class="card-th">${item.th}</div>
+                        <div class="card-en">${item.en}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('listTableBody');
+            const entries = Object.entries(selectedMap)
+                .filter(([, qty]) => qty > 0)
+                .map(([id, qty]) => {
+                    const item = getCatalogItem(id);
+                    return item ? { ...item, qty } : null;
+                })
+                .filter(Boolean);
+
+            entries.sort((a, b) => {
+                let cmp = 0;
+                if (sortKey === 'total') cmp = a.qty - b.qty;
+                else if (sortKey === 'lv') cmp = a.lv - b.lv;
+                else if (sortKey === 'name') {
+                    const nameA = nameMode === 'th' ? a.th : a.en;
+                    const nameB = nameMode === 'th' ? b.th : b.en;
+                    cmp = nameA.localeCompare(nameB);
+                }
+                return sortDir === 'asc' ? cmp : -cmp;
+            });
+
+            document.getElementById('sortLv').textContent = 'Lv' + (sortKey === 'lv' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+            document.getElementById('sortName').textContent = 'Name' + (sortKey === 'name' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+            document.getElementById('sortTotal').textContent = 'Total' + (sortKey === 'total' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-table-msg">ยังไม่มีรายการที่เลือก กด "Add List" เพื่อเพิ่มสินค้าได้เลยครับ</td></tr>';
+                selectedRowId = null;
+                document.getElementById('btnDeleteItem').disabled = true;
+                return;
+            }
+
+            if (selectedRowId && !selectedMap[selectedRowId]) {
+                selectedRowId = null;
+            }
+            document.getElementById('btnDeleteItem').disabled = !selectedRowId;
+
+            tbody.innerHTML = entries.map(row => {
+                let displayName = row.en;
+                if (nameMode === 'th') displayName = row.th;
+                else if (nameMode === 'both') displayName = `${row.en} <span class="name-sub">(${row.th})</span>`;
+
+                return `
+                    <tr data-row-id="${row.id}" class="${selectedRowId === row.id ? 'selected-row' : ''}">
+                        <td class="col-lv">[Lv.${String(row.lv).padStart(2, ' ')}]</td>
+                        <td>
+                            <div class="col-name">
+                                <img src="${row.img}" alt="${row.en}" referrerpolicy="no-referrer" onerror="onImgErr(this)">
+                                <span class="name-main">${displayName}</span>
+                            </div>
+                        </td>
+                        <td class="col-total">${row.qty.toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function switchView(view) {
+            const picker = document.getElementById('pickerView');
+            const list = document.getElementById('listView');
+            const headerBtn = document.getElementById('switchToListBtn');
+
+            if (view === 'list') {
+                picker.style.display = 'none';
+                list.style.display = 'flex';
+                headerBtn.innerHTML = '⬅️ กลับไปเลือกของ';
+                headerBtn.dataset.mode = 'picker';
+                renderTable();
+            } else {
+                list.style.display = 'none';
+                picker.style.display = 'block';
+                headerBtn.innerHTML = `📋 ดูรายการ (<span id="headerCount">${Object.keys(selectedMap).filter(k => selectedMap[k] > 0).length}</span>)`;
+                headerBtn.dataset.mode = 'list';
+                renderCatalog();
+            }
+            updateCounters();
+        }
+
+        function openQtyModal(itemId) {
+            const item = getCatalogItem(itemId);
+            if (!item) return;
+            activeModalItemId = itemId;
+            document.getElementById('modalItemImg').src = item.img;
+            document.getElementById('modalItemLv').textContent = `[Lv. ${item.lv}]`;
+            document.getElementById('modalItemTh').textContent = item.th;
+            document.getElementById('modalItemEn').textContent = item.en;
+
+            const currentQty = selectedMap[itemId] || 0;
+            const input = document.getElementById('qtyInput');
+            input.value = currentQty > 0 ? currentQty : '';
+            document.getElementById('btnConfirmQty').textContent = currentQty > 0 ? 'บันทึกจำนวน (Update)' : 'เพิ่ม (Add)';
+            document.getElementById('qtyModal').classList.add('open');
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closeQtyModal() {
+            document.getElementById('qtyModal').classList.remove('open');
+            activeModalItemId = null;
+        }
+
+        function saveQtyFromModal() {
+            if (!activeModalItemId) return;
+            const val = parseInt(document.getElementById('qtyInput').value, 10);
+            if (!val || val <= 0) {
+                delete selectedMap[activeModalItemId];
+                showToast('ลบรายการออกแล้ว');
+            } else {
+                selectedMap[activeModalItemId] = val;
+                const item = getCatalogItem(activeModalItemId);
+                showToast(`บันทึก ${item ? item.th : ''} จำนวน ${val.toLocaleString()} ชิ้น`);
+            }
+            saveList();
+            updateCounters();
+            renderCatalog();
+            renderTable();
+            closeQtyModal();
+        }
+
+        async function syncFromHayDayWiki(silent = false) {
+            const btn = document.getElementById('syncWikiBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ กำลังดึงรูป Wiki...';
+            try {
+                const url = 'https://hayday.fandom.com/api.php?action=parse&page=Goods_List&prop=text&format=json&origin=*';
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const htmlStr = data?.parse?.text?.['*'];
+                if (!htmlStr) throw new Error('ไม่พบข้อมูลตาราง');
+
+                const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+                const rows = doc.querySelectorAll('table.wikitable tr');
+                const extras = [];
+
+                rows.forEach(tr => {
+                    const tds = tr.querySelectorAll('td');
+                    if (tds.length < 2) return;
+                    const nameText = tds[0].textContent.trim();
+                    const lvMatch = tds[1].textContent.trim().match(/\d+/);
+                    const imgEl = tds[0].querySelector('img');
+                    let imgUrl = imgEl ? (imgEl.getAttribute('data-src') || imgEl.getAttribute('src') || '') : '';
+                    imgUrl = cleanWikiImgUrl(imgUrl);
+                    if (nameText && lvMatch && imgUrl && !imgUrl.startsWith('data:')) {
+                        extras.push({
+                            id: 'wiki_' + nameText.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                            lv: parseInt(lvMatch[0], 10),
+                            en: nameText,
+                            th: nameText,
+                            cat: 'product',
+                            img: imgUrl
+                        });
+                    }
+                });
+
+                const count = mergeWikiExtras(extras) || 0;
+                try {
+                    localStorage.setItem(STORAGE_KEY_WIKI, JSON.stringify(extras));
+                } catch (e) {}
+                renderCatalog();
+                renderTable();
+                if (!silent) {
+                    showToast(count > 0 ? `อัปเดตรูปและข้อมูลจาก Wiki สำเร็จ (${count} รายการ)` : 'ข้อมูลและรูปภาพครบตรงกับ Wiki แล้ว');
+                }
+            } catch (err) {
+                if (!silent) {
+                    showToast('ดึงข้อมูล Wiki ไม่สำเร็จ ใช้ข้อมูลในแอปแทนได้เลยครับ');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔄 อัปเดต Wiki';
+            }
+        }
+
+        function initEvents() {
+            document.getElementById('searchInput').addEventListener('input', e => {
+                searchQuery = e.target.value;
+                renderCatalog();
+            });
+
+            document.getElementById('catTabs').addEventListener('click', e => {
+                const btn = e.target.closest('.cat-tab');
+                if (!btn) return;
+                document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeCat = btn.dataset.cat;
+                renderCatalog();
+            });
+
+            document.getElementById('catalogGrid').addEventListener('click', e => {
+                const card = e.target.closest('.item-card');
+                if (!card) return;
+                openQtyModal(card.dataset.id);
+            });
+
+            document.getElementById('openListViewBtn').addEventListener('click', () => switchView('list'));
+            document.getElementById('btnAddList').addEventListener('click', () => switchView('picker'));
+            document.getElementById('switchToListBtn').addEventListener('click', e => {
+                const btn = e.currentTarget;
+                switchView(btn.dataset.mode === 'picker' ? 'picker' : 'list');
+            });
+
+            document.getElementById('syncWikiBtn').addEventListener('click', () => syncFromHayDayWiki(false));
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    nameMode = btn.dataset.lang;
+                    renderTable();
+                });
+            });
+
+            ['sortLv', 'sortName', 'sortTotal'].forEach(colId => {
+                document.getElementById(colId).addEventListener('click', () => {
+                    const key = colId === 'sortLv' ? 'lv' : (colId === 'sortName' ? 'name' : 'total');
+                    if (sortKey === key) {
+                        sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+                    } else {
+                        sortKey = key;
+                        sortDir = key === 'total' ? 'desc' : 'asc';
+                    }
+                    renderTable();
+                });
+            });
+
+            document.getElementById('listTableBody').addEventListener('click', e => {
+                const tr = e.target.closest('tr[data-row-id]');
+                if (!tr) return;
+                const rowId = tr.dataset.rowId;
+                const now = Date.now();
+                if (lastRowTapId === rowId && now - lastRowTapTime < 350) {
+                    openQtyModal(rowId);
+                    return;
+                }
+                lastRowTapId = rowId;
+                lastRowTapTime = now;
+                selectedRowId = selectedRowId === rowId ? null : rowId;
+                renderTable();
+            });
+
+            document.getElementById('btnDeleteItem').addEventListener('click', () => {
+                if (!selectedRowId) return;
+                const item = getCatalogItem(selectedRowId);
+                delete selectedMap[selectedRowId];
+                delete priceMap[selectedRowId];
+                selectedRowId = null;
+                saveList();
+                updateCounters();
+                renderTable();
+                showToast(`ลบ ${item ? item.en : 'รายการ'} แล้ว`);
+            });
+
+            let clearConfirmTimer = null;
+            document.getElementById('btnClearList').addEventListener('click', e => {
+                const btn = e.currentTarget;
+                if (Object.keys(selectedMap).length === 0) {
+                    showToast('ไม่มีรายการให้ล้าง');
+                    return;
+                }
+                if (!btn.classList.contains('confirming')) {
+                    btn.classList.add('confirming');
+                    btn.textContent = 'กดอีกครั้งเพื่อล้าง';
+                    clearTimeout(clearConfirmTimer);
+                    clearConfirmTimer = setTimeout(() => {
+                        btn.classList.remove('confirming');
+                        btn.textContent = 'Clear List';
+                    }, 3500);
+                    return;
+                }
+                clearTimeout(clearConfirmTimer);
+                btn.classList.remove('confirming');
+                btn.textContent = 'Clear List';
+                selectedMap = {};
+                priceMap = {};
+                customTotalPrice = '';
+                selectedRowId = null;
+                saveList();
+                updateCounters();
+                renderTable();
+                renderCatalog();
+                showToast('ล้างรายการทั้งหมดแล้ว');
+            });
+
+            document.getElementById('btnExportList').addEventListener('click', () => {
+                const entries = Object.entries(selectedMap)
+                    .filter(([, qty]) => qty > 0)
+                    .map(([id, qty]) => ({ ...getCatalogItem(id), qty }))
+                    .filter(r => r && r.en)
+                    .sort((a, b) => b.qty - a.qty);
+
+                if (entries.length === 0) {
+                    showToast('ยังไม่มีรายการให้ Export');
+                    return;
+                }
+                const total = entries.reduce((s, r) => s + r.qty, 0);
+                const finalPrice = customTotalPrice !== '' ? Number(customTotalPrice) : 0;
+                const lines = entries.map(r => `[Lv.${r.lv}] ${r.en} (${r.th}) : ${r.qty.toLocaleString()}`);
+                lines.push('-------------------------');
+                lines.push(`Total: ${total.toLocaleString()} ชิ้น`);
+                if (finalPrice > 0) lines.push(`ราคารวม: ${finalPrice.toLocaleString()} บาท`);
+                document.getElementById('exportTextarea').value = lines.join('\n');
+                document.getElementById('exportModal').classList.add('open');
+            });
+
+            document.getElementById('btnCloseExport').addEventListener('click', () => {
+                document.getElementById('exportModal').classList.remove('open');
+            });
+
+            document.getElementById('btnCopyExport').addEventListener('click', () => {
+                const ta = document.getElementById('exportTextarea');
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(ta.value).then(() => showToast('คัดลอกข้อความแล้ว')).catch(() => {
+                        ta.select();
+                        document.execCommand('copy');
+                        showToast('คัดลอกข้อความแล้ว');
+                    });
+                } else {
+                    ta.select();
+                    document.execCommand('copy');
+                    showToast('คัดลอกข้อความแล้ว');
+                }
+            });
+
+            document.getElementById('btnDownloadCsv').addEventListener('click', () => {
+                const entries = Object.entries(selectedMap)
+                    .filter(([, qty]) => qty > 0)
+                    .map(([id, qty]) => ({ ...getCatalogItem(id), qty }))
+                    .filter(r => r && r.en)
+                    .sort((a, b) => b.qty - a.qty);
+                const csv = '\uFEFFLv,English Name,Thai Name,Total\n' +
+                    entries.map(r => `${r.lv},"${r.en}","${r.th}",${r.qty}`).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'hayday_item_list.csv';
+                a.click();
+                URL.revokeObjectURL(a.href);
+            });
+
+            document.querySelectorAll('.btn-quick').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById('qtyInput');
+                    const cur = parseInt(input.value, 10) || 0;
+                    input.value = cur + parseInt(btn.dataset.add, 10);
+                });
+            });
+
+
+            document.getElementById('customTotalPriceInput').addEventListener('input', e => {
+                customTotalPrice = e.target.value;
+                saveList();
+            });
+
+            document.getElementById('btnScreenshotMode').addEventListener('click', e => {
+                const active = document.body.classList.toggle('screenshot-mode');
+                e.currentTarget.textContent = active ? '✏️ ออกจากโหมดแคปจอ' : '📸 โหมดแคปจอ';
+            });
+
+            document.getElementById('btnCancelQty').addEventListener('click', closeQtyModal);
+            document.getElementById('btnConfirmQty').addEventListener('click', saveQtyFromModal);
+            document.getElementById('qtyInput').addEventListener('keydown', e => {
+                if (e.key === 'Enter') saveQtyFromModal();
+            });
+            document.getElementById('qtyModal').addEventListener('click', e => {
+                if (e.target.id === 'qtyModal') closeQtyModal();
+            });
+        }
+
+        loadState();
+        initEvents();
+        updateCounters();
+        renderCatalog();
+        if (catalog.some(i => i.img.includes('Special:FilePath'))) {
+            syncFromHayDayWiki(true);
+        }
+    </script>
+</body>
+</html>
